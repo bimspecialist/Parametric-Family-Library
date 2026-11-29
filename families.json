@@ -1038,5 +1038,245 @@
     "category": "Optical Installations",
     "url": "families/the-fourth-dimension/index.html",
     "preview": "previews/the-fourth-dimension.png"
+  },
+  {
+    "id": "focus-study-chair",
+    "title": "Focus Study Chair",
+    "ar": "كرسي دراسة فردي",
+    "category": "Furniture",
+    "url": "families/focus-study-chair/index.html",
+    "preview": "previews/focus-study-chair.png"
+  },
+  {
+    "id": "high-back-quiet-study-chair",
+    "title": "High-Back Quiet Study Chair",
+    "ar": "كرسي دراسة بظهر عالٍ",
+    "category": "Furniture",
+    "url": "families/high-back-quiet-study-chair/index.html",
+    "preview": "previews/high-back-quiet-study-chair.png"
+  },
+  {
+    "id": "privacy-wing-chair",
+    "title": "Privacy Wing Chair",
+    "ar": "كرسي خصوصية بجناحين",
+    "category": "Furniture",
+    "url": "families/privacy-wing-chair/index.html",
+    "preview": "previews/privacy-wing-chair.png"
+  },
+  {
+    "id": "reading-lounge-chair",
+    "title": "Reading Lounge Chair",
+    "ar": "كرسي قراءة مريح",
+    "category": "Furniture",
+    "url": "families/reading-lounge-chair/index.html",
+    "preview": "previews/reading-lounge-chair.png"
+  },
+  {
+    "id": "tablet-arm-study-chair",
+    "title": "Tablet-Arm Study Chair",
+    "ar": "كرسي دراسة بطاولة جانبية",
+    "category": "Furniture",
+    "url": "families/tablet-arm-study-chair/index.html",
+    "preview": "previews/tablet-arm-study-chair.png"
+  },
+  {
+    "id": "swivel-study-stool",
+    "title": "Swivel Study Stool",
+    "ar": "مقعد دراسة دوار",
+    "category": "Furniture",
+    "url": "families/swivel-study-stool/index.html",
+    "preview": "previews/swivel-study-stool.png"
+  },
+  {
+    "id": "perching-lean-stool",
+    "title": "Perching Lean Stool",
+    "ar": "مقعد اتكاء",
+    "category": "Furniture",
+    "url": "families/perching-lean-stool/index.html",
+    "preview": "previews/perching-lean-stool.png"
+  },
+  {
+    "id": "soft-pod-chair",
+    "title": "Soft Pod Chair",
+    "ar": "كرسي مبطن محيطي",
+    "category": "Furniture",
+    "url": "families/soft-pod-chair/index.html",
+    "preview": "previews/soft-pod-chair.png"
+  },
+  {
+    "id": "acoustic-study-pod-seat",
+    "title": "Acoustic Study Pod Seat",
+    "ar": "مقعد دراسة بحواجز صوتية",
+    "category": "Furniture",
+    "url": "families/acoustic-study-pod-seat/index.html",
+    "preview": "previews/acoustic-study-pod-seat.png"
+  },
+  {
+    "id": "compact-exam-chair",
+    "title": "Compact Exam Chair",
+    "ar": "كرسي اختبار مدمج",
+    "category": "Furniture",
+    "url": "families/compact-exam-chair/index.html",
+    "preview": "previews/compact-exam-chair.png"
+  },
+  {
+    "id": "modular-lounge-blocks",
+    "title": "Modular Lounge Blocks",
+    "ar": "وحدات جلوس مرنة",
+    "category": "Furniture",
+    "url": "families/modular-lounge-blocks/index.html",
+    "preview": "previews/modular-lounge-blocks.png"
+  },
+  {
+    "id": "curved-conversation-sofa",
+    "title": "Curved Conversation Sofa",
+    "ar": "أريكة حوار منحنية",
+    "category": "Furniture",
+    "url": "families/curved-conversation-sofa/index.html",
+    "preview": "previews/curved-conversation-sofa.png"
+  },
+  {
+    "id": "s-shape-collaboration-bench",
+    "title": "S-Shape Collaboration Bench",
+    "ar": "مقعد تعاون بشكل S",
+    "category": "Furniture",
+    "url": "families/s-shape-collaboration-bench/index.html",
+    "preview": "previews/s-shape-collaboration-bench.png"
+  },
+  {
+    "id": "circular-social-bench",
+    "title": "Circular Social Bench",
+    "ar": "مقعد اجتماعي دائري",
+    "category": "Furniture",
+    "url": "families/circular-social-bench/index.html",
+    "preview": "previews/circular-social-bench.png"
+  },
+  {
+    "id": "boomerang-lounge-seat",
+    "title": "Boomerang Lounge Seat",
+    "ar": "جلسة بوميرانج",
+    "category": "Furniture",
+    "url": "families/boomerang-lounge-seat/index.html",
+    "preview": "previews/boomerang-lounge-seat.png"
+  },
+  {
+    "id": "terraced-soft-seating",
+    "title": "Terraced Soft Seating",
+    "ar": "جلسات مدرجة",
+    "category": "Furniture",
+    "url": "families/terraced-soft-seating/index.html",
+    "preview": "previews/terraced-soft-seating.png"
+  },
+  {
+    "id": "ribbon-lounge-bench",
+    "title": "Ribbon Lounge Bench",
+    "ar": "مقعد شريطي",
+    "category": "Furniture",
+    "url": "families/ribbon-lounge-bench/index.html",
+    "preview": "previews/ribbon-lounge-bench.png"
+  },
+  {
+    "id": "double-sided-waiting-bench",
+    "title": "Double-Sided Waiting Bench",
+    "ar": "مقعد انتظار مزدوج",
+    "category": "Furniture",
+    "url": "families/double-sided-waiting-bench/index.html",
+    "preview": "previews/double-sided-waiting-bench.png"
+  },
+  {
+    "id": "island-soft-seating",
+    "title": "Island Soft Seating",
+    "ar": "جزيرة جلوس",
+    "category": "Furniture",
+    "url": "families/island-soft-seating/index.html",
+    "preview": "previews/island-soft-seating.png"
+  },
+  {
+    "id": "nesting-ottoman-set",
+    "title": "Nesting Ottoman Set",
+    "ar": "طقم مقاعد متداخلة",
+    "category": "Furniture",
+    "url": "families/nesting-ottoman-set/index.html",
+    "preview": "previews/nesting-ottoman-set.png"
+  },
+  {
+    "id": "reading-cocoon-chair",
+    "title": "Reading Cocoon Chair",
+    "ar": "كرسي شرنقة القراءة",
+    "category": "Furniture",
+    "url": "families/reading-cocoon-chair/index.html",
+    "preview": "previews/reading-cocoon-chair.png"
+  },
+  {
+    "id": "hooded-reading-sofa",
+    "title": "Hooded Reading Sofa",
+    "ar": "أريكة قراءة بغطاء",
+    "category": "Furniture",
+    "url": "families/hooded-reading-sofa/index.html",
+    "preview": "previews/hooded-reading-sofa.png"
+  },
+  {
+    "id": "semi-enclosed-study-nook",
+    "title": "Semi-Enclosed Study Nook",
+    "ar": "جلسة دراسة شبه مغلقة",
+    "category": "Furniture",
+    "url": "families/semi-enclosed-study-nook/index.html",
+    "preview": "previews/semi-enclosed-study-nook.png"
+  },
+  {
+    "id": "alcove-bench-with-side-panels",
+    "title": "Alcove Bench with Side Panels",
+    "ar": "مقعد كوة جانبية",
+    "category": "Furniture",
+    "url": "families/alcove-bench-with-side-panels/index.html",
+    "preview": "previews/alcove-bench-with-side-panels.png"
+  },
+  {
+    "id": "book-nook-daybed",
+    "title": "Book Nook Daybed",
+    "ar": "سرير قراءة نهاري",
+    "category": "Furniture",
+    "url": "families/book-nook-daybed/index.html",
+    "preview": "previews/book-nook-daybed.png"
+  },
+  {
+    "id": "acoustic-nest-chair",
+    "title": "Acoustic Nest Chair",
+    "ar": "كرسي عش صوتي",
+    "category": "Furniture",
+    "url": "families/acoustic-nest-chair/index.html",
+    "preview": "previews/acoustic-nest-chair.png"
+  },
+  {
+    "id": "privacy-booth-seat",
+    "title": "Privacy Booth Seat",
+    "ar": "مقعد كشك خصوصية",
+    "category": "Furniture",
+    "url": "families/privacy-booth-seat/index.html",
+    "preview": "previews/privacy-booth-seat.png"
+  },
+  {
+    "id": "window-reading-perch",
+    "title": "Window Reading Perch",
+    "ar": "جلسة قراءة عند النافذة",
+    "category": "Furniture",
+    "url": "families/window-reading-perch/index.html",
+    "preview": "previews/window-reading-perch.png"
+  },
+  {
+    "id": "canopy-reading-lounger",
+    "title": "Canopy Reading Lounger",
+    "ar": "جلسة قراءة بمظلة",
+    "category": "Furniture",
+    "url": "families/canopy-reading-lounger/index.html",
+    "preview": "previews/canopy-reading-lounger.png"
+  },
+  {
+    "id": "curtained-quiet-seat",
+    "title": "Curtained Quiet Seat",
+    "ar": "جلسة هادئة بستارة",
+    "category": "Furniture",
+    "url": "families/curtained-quiet-seat/index.html",
+    "preview": "previews/curtained-quiet-seat.png"
   }
 ]
