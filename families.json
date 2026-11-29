@@ -1518,5 +1518,85 @@
     "category": "Furniture",
     "url": "families/split-team-table/index.html",
     "preview": "previews/split-team-table.png"
+  },
+  {
+    "id": "parametric-wave-bench",
+    "title": "Parametric Wave Bench",
+    "ar": "مقعد موجي بارامتري",
+    "category": "Furniture",
+    "url": "families/parametric-wave-bench/index.html",
+    "preview": "previews/parametric-wave-bench.png"
+  },
+  {
+    "id": "lighted-feature-bench",
+    "title": "Lighted Feature Bench",
+    "ar": "مقعد بإضاءة",
+    "category": "Furniture",
+    "url": "families/lighted-feature-bench/index.html",
+    "preview": "previews/lighted-feature-bench.png"
+  },
+  {
+    "id": "biomorphic-lounge-island",
+    "title": "Biomorphic Lounge Island",
+    "ar": "جزيرة جلوس عضوية",
+    "category": "Furniture",
+    "url": "families/biomorphic-lounge-island/index.html",
+    "preview": "previews/biomorphic-lounge-island.png"
+  },
+  {
+    "id": "kinetic-seating-wall",
+    "title": "Kinetic Seating Wall",
+    "ar": "جدار جلوس حركي",
+    "category": "Furniture",
+    "url": "families/kinetic-seating-wall/index.html",
+    "preview": "previews/kinetic-seating-wall.png"
+  },
+  {
+    "id": "interactive-media-chair",
+    "title": "Interactive Media Chair",
+    "ar": "كرسي وسائط تفاعلي",
+    "category": "Furniture",
+    "url": "families/interactive-media-chair/index.html",
+    "preview": "previews/interactive-media-chair.png"
+  },
+  {
+    "id": "charging-lounge-hub",
+    "title": "Charging Lounge Hub",
+    "ar": "مركز جلوس وشحن",
+    "category": "Furniture",
+    "url": "families/charging-lounge-hub/index.html",
+    "preview": "previews/charging-lounge-hub.png"
+  },
+  {
+    "id": "rotating-display-seat",
+    "title": "Rotating Display Seat",
+    "ar": "مقعد عرض دوار",
+    "category": "Furniture",
+    "url": "families/rotating-display-seat/index.html",
+    "preview": "previews/rotating-display-seat.png"
+  },
+  {
+    "id": "gaming-lounge-station",
+    "title": "Gaming Lounge Station",
+    "ar": "محطة جلوس ألعاب",
+    "category": "Furniture",
+    "url": "families/gaming-lounge-station/index.html",
+    "preview": "previews/gaming-lounge-station.png"
+  },
+  {
+    "id": "podcast-interview-furniture-set",
+    "title": "Podcast Interview Furniture Set",
+    "ar": "طقم مقابلات بودكاست",
+    "category": "Furniture",
+    "url": "families/podcast-interview-furniture-set/index.html",
+    "preview": "previews/podcast-interview-furniture-set.png"
+  },
+  {
+    "id": "sculptural-landmark-bench",
+    "title": "Sculptural Landmark Bench",
+    "ar": "مقعد نحتي أيقوني",
+    "category": "Furniture",
+    "url": "families/sculptural-landmark-bench/index.html",
+    "preview": "previews/sculptural-landmark-bench.png"
   }
 ]
