@@ -398,5 +398,165 @@
     "category": "Ceiling Features",
     "url": "families/geometric-galaxy/index.html",
     "preview": "previews/geometric-galaxy.png"
+  },
+  {
+    "id": "infinity-bench",
+    "title": "Infinity Bench",
+    "ar": "مقعد اللانهاية",
+    "category": "Furniture",
+    "url": "families/infinity-bench/index.html",
+    "preview": "previews/infinity-bench.png"
+  },
+  {
+    "id": "social-spiral",
+    "title": "Social Spiral",
+    "ar": "جلسة حلزونية اجتماعية",
+    "category": "Furniture",
+    "url": "families/social-spiral/index.html",
+    "preview": "previews/social-spiral.png"
+  },
+  {
+    "id": "puzzle-seating",
+    "title": "Puzzle Seating",
+    "ar": "مقاعد الأحجية",
+    "category": "Furniture",
+    "url": "families/puzzle-seating/index.html",
+    "preview": "previews/puzzle-seating.png"
+  },
+  {
+    "id": "floating-bench",
+    "title": "Floating Bench",
+    "ar": "مقعد جداري عائم",
+    "category": "Furniture",
+    "url": "families/floating-bench/index.html",
+    "preview": "previews/floating-bench.png"
+  },
+  {
+    "id": "landscape-seating",
+    "title": "Landscape Seating",
+    "ar": "مقاعد تضاريس داخلية",
+    "category": "Furniture",
+    "url": "families/landscape-seating/index.html",
+    "preview": "previews/landscape-seating.png"
+  },
+  {
+    "id": "conversation-ring",
+    "title": "Conversation Ring",
+    "ar": "حلقة الحوار",
+    "category": "Furniture",
+    "url": "families/conversation-ring/index.html",
+    "preview": "previews/conversation-ring.png"
+  },
+  {
+    "id": "transforming-bench",
+    "title": "Transforming Bench",
+    "ar": "مقعد قابل للتحول",
+    "category": "Furniture",
+    "url": "families/transforming-bench/index.html",
+    "preview": "previews/transforming-bench.png"
+  },
+  {
+    "id": "amphitheatre-module",
+    "title": "Amphitheatre Module",
+    "ar": "وحدة المدرج",
+    "category": "Furniture",
+    "url": "families/amphitheatre-module/index.html",
+    "preview": "previews/amphitheatre-module.png"
+  },
+  {
+    "id": "swing-study-seat",
+    "title": "Swing Study Seat",
+    "ar": "مقعد دراسة معلق",
+    "category": "Furniture",
+    "url": "families/swing-study-seat/index.html",
+    "preview": "previews/swing-study-seat.png"
+  },
+  {
+    "id": "reading-nest",
+    "title": "Reading Nest",
+    "ar": "عش القراءة",
+    "category": "Furniture",
+    "url": "families/reading-nest/index.html",
+    "preview": "previews/reading-nest.png"
+  },
+  {
+    "id": "light-dna",
+    "title": "Light DNA",
+    "ar": "إضاءة الحمض النووي",
+    "category": "Lighting",
+    "url": "families/light-dna/index.html",
+    "preview": "previews/light-dna.png"
+  },
+  {
+    "id": "photon-columns",
+    "title": "Photon Columns",
+    "ar": "أعمدة الفوتون",
+    "category": "Lighting",
+    "url": "families/photon-columns/index.html",
+    "preview": "previews/photon-columns.png"
+  },
+  {
+    "id": "eclipse-lighting",
+    "title": "Eclipse Lighting",
+    "ar": "إضاءة الكسوف",
+    "category": "Lighting",
+    "url": "families/eclipse-lighting/index.html",
+    "preview": "previews/eclipse-lighting.png"
+  },
+  {
+    "id": "fiber-optic-forest",
+    "title": "Fiber Optic Forest",
+    "ar": "غابة الألياف الضوئية",
+    "category": "Lighting",
+    "url": "families/fiber-optic-forest/index.html",
+    "preview": "previews/fiber-optic-forest.png"
+  },
+  {
+    "id": "light-waterfall",
+    "title": "Light Waterfall",
+    "ar": "شلال الإضاءة",
+    "category": "Lighting",
+    "url": "families/light-waterfall/index.html",
+    "preview": "previews/light-waterfall.png"
+  },
+  {
+    "id": "aurora-ceiling",
+    "title": "Aurora Ceiling",
+    "ar": "سقف الشفق",
+    "category": "Lighting",
+    "url": "families/aurora-ceiling/index.html",
+    "preview": "previews/aurora-ceiling.png"
+  },
+  {
+    "id": "shadow-lantern",
+    "title": "Shadow Lantern",
+    "ar": "فانوس الظلال",
+    "category": "Lighting",
+    "url": "families/shadow-lantern/index.html",
+    "preview": "previews/shadow-lantern.png"
+  },
+  {
+    "id": "floating-light-spheres",
+    "title": "Floating Light Spheres",
+    "ar": "كرات ضوئية معلقة",
+    "category": "Lighting",
+    "url": "families/floating-light-spheres/index.html",
+    "preview": "previews/floating-light-spheres.png"
+  },
+  {
+    "id": "light-tunnel",
+    "title": "Light Tunnel",
+    "ar": "نفق الإضاءة",
+    "category": "Lighting",
+    "url": "families/light-tunnel/index.html",
+    "preview": "previews/light-tunnel.png"
+  },
+  {
+    "id": "light-helix-tower",
+    "title": "Light Helix Tower",
+    "ar": "برج الإضاءة الحلزوني",
+    "category": "Lighting",
+    "url": "families/light-helix-tower/index.html",
+    "preview": "previews/light-helix-tower.png"
   }
 ]
