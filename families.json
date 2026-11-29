@@ -1278,5 +1278,245 @@
     "category": "Furniture",
     "url": "families/curtained-quiet-seat/index.html",
     "preview": "previews/curtained-quiet-seat.png"
+  },
+  {
+    "id": "single-study-desk",
+    "title": "Single Study Desk",
+    "ar": "مكتب دراسة فردي",
+    "category": "Furniture",
+    "url": "families/single-study-desk/index.html",
+    "preview": "previews/single-study-desk.png"
+  },
+  {
+    "id": "double-study-desk",
+    "title": "Double Study Desk",
+    "ar": "مكتب دراسة ثنائي",
+    "category": "Furniture",
+    "url": "families/double-study-desk/index.html",
+    "preview": "previews/double-study-desk.png"
+  },
+  {
+    "id": "group-collaboration-table",
+    "title": "Group Collaboration Table",
+    "ar": "طاولة تعاون جماعي",
+    "category": "Furniture",
+    "url": "families/group-collaboration-table/index.html",
+    "preview": "previews/group-collaboration-table.png"
+  },
+  {
+    "id": "hexagon-team-table",
+    "title": "Hexagon Team Table",
+    "ar": "طاولة فريق سداسية",
+    "category": "Furniture",
+    "url": "families/hexagon-team-table/index.html",
+    "preview": "previews/hexagon-team-table.png"
+  },
+  {
+    "id": "cluster-study-table",
+    "title": "Cluster Study Table",
+    "ar": "طاولة دراسة عنقودية",
+    "category": "Furniture",
+    "url": "families/cluster-study-table/index.html",
+    "preview": "previews/cluster-study-table.png"
+  },
+  {
+    "id": "mobile-flip-top-table",
+    "title": "Mobile Flip-Top Table",
+    "ar": "طاولة متحركة قابلة للطي",
+    "category": "Furniture",
+    "url": "families/mobile-flip-top-table/index.html",
+    "preview": "previews/mobile-flip-top-table.png"
+  },
+  {
+    "id": "height-adjustable-study-table",
+    "title": "Height-Adjustable Study Table",
+    "ar": "طاولة قابلة لتعديل الارتفاع",
+    "category": "Furniture",
+    "url": "families/height-adjustable-study-table/index.html",
+    "preview": "previews/height-adjustable-study-table.png"
+  },
+  {
+    "id": "power-integrated-desk",
+    "title": "Power-Integrated Desk",
+    "ar": "مكتب بمنافذ كهربائية",
+    "category": "Furniture",
+    "url": "families/power-integrated-desk/index.html",
+    "preview": "previews/power-integrated-desk.png"
+  },
+  {
+    "id": "media-review-table",
+    "title": "Media Review Table",
+    "ar": "طاولة مراجعة الوسائط",
+    "category": "Furniture",
+    "url": "families/media-review-table/index.html",
+    "preview": "previews/media-review-table.png"
+  },
+  {
+    "id": "triangular-link-table",
+    "title": "Triangular Link Table",
+    "ar": "طاولة ربط مثلثة",
+    "category": "Furniture",
+    "url": "families/triangular-link-table/index.html",
+    "preview": "previews/triangular-link-table.png"
+  },
+  {
+    "id": "freestanding-book-display-shelf",
+    "title": "Freestanding Book Display Shelf",
+    "ar": "رف عرض كتب أرضي",
+    "category": "Library Furniture",
+    "url": "families/freestanding-book-display-shelf/index.html",
+    "preview": "previews/freestanding-book-display-shelf.png"
+  },
+  {
+    "id": "angled-feature-bookcase",
+    "title": "Angled Feature Bookcase",
+    "ar": "خزانة كتب مائلة",
+    "category": "Library Furniture",
+    "url": "families/angled-feature-bookcase/index.html",
+    "preview": "previews/angled-feature-bookcase.png"
+  },
+  {
+    "id": "curved-library-shelf",
+    "title": "Curved Library Shelf",
+    "ar": "رف مكتبة منحني",
+    "category": "Library Furniture",
+    "url": "families/curved-library-shelf/index.html",
+    "preview": "previews/curved-library-shelf.png"
+  },
+  {
+    "id": "double-faced-bookstack",
+    "title": "Double-Faced Bookstack",
+    "ar": "رف كتب مزدوج",
+    "category": "Library Furniture",
+    "url": "families/double-faced-bookstack/index.html",
+    "preview": "previews/double-faced-bookstack.png"
+  },
+  {
+    "id": "mobile-book-cart",
+    "title": "Mobile Book Cart",
+    "ar": "عربة كتب",
+    "category": "Library Furniture",
+    "url": "families/mobile-book-cart/index.html",
+    "preview": "previews/mobile-book-cart.png"
+  },
+  {
+    "id": "magazine-display-rack",
+    "title": "Magazine Display Rack",
+    "ar": "حامل مجلات",
+    "category": "Library Furniture",
+    "url": "families/magazine-display-rack/index.html",
+    "preview": "previews/magazine-display-rack.png"
+  },
+  {
+    "id": "new-arrivals-display-table",
+    "title": "New Arrivals Display Table",
+    "ar": "طاولة عرض المستجدات",
+    "category": "Library Furniture",
+    "url": "families/new-arrivals-display-table/index.html",
+    "preview": "previews/new-arrivals-display-table.png"
+  },
+  {
+    "id": "feature-book-tower",
+    "title": "Feature Book Tower",
+    "ar": "برج عرض الكتب",
+    "category": "Library Furniture",
+    "url": "families/feature-book-tower/index.html",
+    "preview": "previews/feature-book-tower.png"
+  },
+  {
+    "id": "integrated-shelf-bench",
+    "title": "Integrated Shelf Bench",
+    "ar": "مقعد مع رف مدمج",
+    "category": "Library Furniture",
+    "url": "families/integrated-shelf-bench/index.html",
+    "preview": "previews/integrated-shelf-bench.png"
+  },
+  {
+    "id": "step-bookshelf-seating",
+    "title": "Step Bookshelf Seating",
+    "ar": "جلسات مدرجة مع رفوف",
+    "category": "Library Furniture",
+    "url": "families/step-bookshelf-seating/index.html",
+    "preview": "previews/step-bookshelf-seating.png"
+  },
+  {
+    "id": "brainstorm-table-with-writable-top",
+    "title": "Brainstorm Table with Writable Top",
+    "ar": "طاولة عصف ذهني",
+    "category": "Furniture",
+    "url": "families/brainstorm-table-with-writable-top/index.html",
+    "preview": "previews/brainstorm-table-with-writable-top.png"
+  },
+  {
+    "id": "discussion-booth-set",
+    "title": "Discussion Booth Set",
+    "ar": "طقم جلسة نقاش",
+    "category": "Furniture",
+    "url": "families/discussion-booth-set/index.html",
+    "preview": "previews/discussion-booth-set.png"
+  },
+  {
+    "id": "semicircular-team-bench",
+    "title": "Semicircular Team Bench",
+    "ar": "مقعد فريق نصف دائري",
+    "category": "Furniture",
+    "url": "families/semicircular-team-bench/index.html",
+    "preview": "previews/semicircular-team-bench.png"
+  },
+  {
+    "id": "mobile-collaboration-pod",
+    "title": "Mobile Collaboration Pod",
+    "ar": "وحدة تعاون متحركة",
+    "category": "Furniture",
+    "url": "families/mobile-collaboration-pod/index.html",
+    "preview": "previews/mobile-collaboration-pod.png"
+  },
+  {
+    "id": "screened-meeting-sofa",
+    "title": "Screened Meeting Sofa",
+    "ar": "أريكة اجتماع بحواجز",
+    "category": "Furniture",
+    "url": "families/screened-meeting-sofa/index.html",
+    "preview": "previews/screened-meeting-sofa.png"
+  },
+  {
+    "id": "project-review-table",
+    "title": "Project Review Table",
+    "ar": "طاولة مراجعة المشاريع",
+    "category": "Furniture",
+    "url": "families/project-review-table/index.html",
+    "preview": "previews/project-review-table.png"
+  },
+  {
+    "id": "standing-huddle-table",
+    "title": "Standing Huddle Table",
+    "ar": "طاولة اجتماع واقفة",
+    "category": "Furniture",
+    "url": "families/standing-huddle-table/index.html",
+    "preview": "previews/standing-huddle-table.png"
+  },
+  {
+    "id": "peer-learning-bench-system",
+    "title": "Peer-Learning Bench System",
+    "ar": "نظام تعلم جماعي",
+    "category": "Furniture",
+    "url": "families/peer-learning-bench-system/index.html",
+    "preview": "previews/peer-learning-bench-system.png"
+  },
+  {
+    "id": "u-shape-workshop-table",
+    "title": "U-Shape Workshop Table",
+    "ar": "طاولة ورشة بشكل U",
+    "category": "Furniture",
+    "url": "families/u-shape-workshop-table/index.html",
+    "preview": "previews/u-shape-workshop-table.png"
+  },
+  {
+    "id": "split-team-table",
+    "title": "Split Team Table",
+    "ar": "طاولة فريق منقسمة",
+    "category": "Furniture",
+    "url": "families/split-team-table/index.html",
+    "preview": "previews/split-team-table.png"
   }
 ]
