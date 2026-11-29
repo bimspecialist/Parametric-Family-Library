@@ -14,7 +14,7 @@ for(const f of catalog){
  html=html.replace(/<section class="bim-family-gallery bim-ai-artwork"[\s\S]*?<\/section>/g,'');
  html=html.replace('<section class="bim-family-gallery"',section+'<section class="bim-family-gallery"');
  fs.writeFileSync(f.url,html);
- f.preview=files[0];f.conceptArtwork=true;count++;console.log('PASS concept artwork paths',f.id);
+ f.preview=files[0];f.conceptArtwork=true;f.artwork=Object.fromEntries(kinds.map(([k],i)=>[k,files[i]]));count++;console.log('PASS concept artwork paths',f.id);
 }
 fs.writeFileSync('families.json',JSON.stringify(catalog,null,2)+'\n');
 console.log('Actual concept artwork sets included: '+count+' / '+catalog.length);

@@ -59,6 +59,7 @@ function patchGeometry(s,id){
  return s;
 }
 function patchApp(s,f,i){let id=f.id;
+ s=replaceRequired(s,"$(\"png\").onclick=()=>{let a=document.createElement(\"a\");a.download=d.id+\".png\";a.href=canvas.toDataURL();a.click()};","$(\"png\").onclick=()=>{canvas.toBlob(blob=>{if(!blob){alert(\"PNG export failed\");return}dl(d.id+\".png\",blob,\"image/png\")},\"image/png\")};",id);
  s=replaceRequired(s,'function draw(){',materialCode.replace('__FINISHES__',JSON.stringify(finishes)).replace('__DEFAULTS__',JSON.stringify(roleDefaults(i)))+'\nfunction draw(){',id);
  s=replaceRequired(s,'ctx.fillStyle="#eff4f8";ctx.fillRect(0,0,w,h);','let bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#f8fafb");bg.addColorStop(1,"#dfe6eb");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);',id);
  s=replaceRequired(s,'let s=.85*Math.min(w/Math.max(1,xmax-xmin),h/Math.max(1,ymax-ymin));','let s=.80*Math.min(w/Math.max(1,xmax-xmin),h/Math.max(1,ymax-ymin));wcoord=q=>[w/2+(q[0]-(xmin+xmax)/2)*s,h/2+(q[1]-(ymin+ymax)/2)*s];',id);
