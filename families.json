@@ -206,5 +206,37 @@
     "category": "Digital Media",
     "url": "families/digital-window-to-space/index.html",
     "preview": "previews/digital-window-to-space.png"
+  },
+  {
+    "id": "acoustic-origami",
+    "title": "Acoustic Origami",
+    "ar": "ألواح الأوريغامي الصوتية",
+    "category": "Feature Walls",
+    "url": "families/acoustic-origami/index.html",
+    "preview": "previews/acoustic-origami.png"
+  },
+  {
+    "id": "reading-cocoon",
+    "title": "Reading Cocoon",
+    "ar": "كبسولة القراءة",
+    "category": "Furniture",
+    "url": "families/reading-cocoon/index.html",
+    "preview": "previews/reading-cocoon.png"
+  },
+  {
+    "id": "infinity-ribbon",
+    "title": "Infinity Ribbon",
+    "ar": "شرائط الإضاءة المعلقة",
+    "category": "Ceiling Features",
+    "url": "families/infinity-ribbon/index.html",
+    "preview": "previews/infinity-ribbon.png"
+  },
+  {
+    "id": "kinetic-bloom",
+    "title": "Kinetic Bloom",
+    "ar": "الزهرة الحركية",
+    "category": "Interactive Exhibits",
+    "url": "families/kinetic-bloom/index.html",
+    "preview": "previews/kinetic-bloom.png"
   }
 ]
