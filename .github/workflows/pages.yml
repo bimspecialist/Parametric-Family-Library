@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['families/**','families.json','index.html','assets/**','scripts/**','.github/workflows/pages.yml']
+    paths: ['families/**','families.json','index.html','assets/**','artwork/**','scripts/**','.github/workflows/pages.yml']
 permissions:
   contents: read
   pages: write
@@ -25,6 +25,7 @@ jobs:
       - run: node scripts/previews.cjs
       - run: node scripts/reference-boards.cjs
       - run: node scripts/cover-images.cjs
+      - run: node scripts/apply-concept-artwork.cjs
       - run: node scripts/brand-smoke.cjs
       - run: node scripts/family-development-qa.cjs
       - run: node scripts/overlap-audit.cjs
