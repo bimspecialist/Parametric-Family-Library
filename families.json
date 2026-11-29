@@ -238,5 +238,165 @@
     "category": "Interactive Exhibits",
     "url": "families/kinetic-bloom/index.html",
     "preview": "previews/kinetic-bloom.png"
+  },
+  {
+    "id": "topographic-wall",
+    "title": "Topographic Wall",
+    "ar": "جدار التضاريس",
+    "category": "Feature Walls",
+    "url": "families/topographic-wall/index.html",
+    "preview": "previews/topographic-wall.png"
+  },
+  {
+    "id": "liquid-metal-wall",
+    "title": "Liquid Metal Wall",
+    "ar": "جدار المعدن المتموج",
+    "category": "Feature Walls",
+    "url": "families/liquid-metal-wall/index.html",
+    "preview": "previews/liquid-metal-wall.png"
+  },
+  {
+    "id": "pixel-morph-wall",
+    "title": "Pixel Morph Wall",
+    "ar": "جدار البكسلات المتدرجة",
+    "category": "Feature Walls",
+    "url": "families/pixel-morph-wall/index.html",
+    "preview": "previews/pixel-morph-wall.png"
+  },
+  {
+    "id": "voronoi-wall",
+    "title": "Voronoi Wall",
+    "ar": "جدار خلايا فورونوي",
+    "category": "Feature Walls",
+    "url": "families/voronoi-wall/index.html",
+    "preview": "previews/voronoi-wall.png"
+  },
+  {
+    "id": "moire-wall",
+    "title": "Moiré Wall",
+    "ar": "جدار التداخل البصري",
+    "category": "Feature Walls",
+    "url": "families/moire-wall/index.html",
+    "preview": "previews/moire-wall.png"
+  },
+  {
+    "id": "ceramic-dune-wall",
+    "title": "Ceramic Dune Wall",
+    "ar": "جدار الكثبان الخزفية",
+    "category": "Feature Walls",
+    "url": "families/ceramic-dune-wall/index.html",
+    "preview": "previews/ceramic-dune-wall.png"
+  },
+  {
+    "id": "magnetic-modular-wall",
+    "title": "Magnetic Modular Wall",
+    "ar": "الجدار المغناطيسي المعياري",
+    "category": "Feature Walls",
+    "url": "families/magnetic-modular-wall/index.html",
+    "preview": "previews/magnetic-modular-wall.png"
+  },
+  {
+    "id": "shadow-typography-wall",
+    "title": "Shadow Typography Wall",
+    "ar": "جدار الحروف والظلال",
+    "category": "Feature Walls",
+    "url": "families/shadow-typography-wall/index.html",
+    "preview": "previews/shadow-typography-wall.png"
+  },
+  {
+    "id": "fractal-wall",
+    "title": "Fractal Wall",
+    "ar": "جدار التفرعات الهندسية",
+    "category": "Feature Walls",
+    "url": "families/fractal-wall/index.html",
+    "preview": "previews/fractal-wall.png"
+  },
+  {
+    "id": "woven-timber-wall",
+    "title": "Woven Timber Wall",
+    "ar": "جدار الخشب المنسوج",
+    "category": "Feature Walls",
+    "url": "families/woven-timber-wall/index.html",
+    "preview": "previews/woven-timber-wall.png"
+  },
+  {
+    "id": "floating-cloud",
+    "title": "Floating Cloud",
+    "ar": "السحب المعلقة",
+    "category": "Ceiling Features",
+    "url": "families/floating-cloud/index.html",
+    "preview": "previews/floating-cloud.png"
+  },
+  {
+    "id": "ceiling-vortex",
+    "title": "Ceiling Vortex",
+    "ar": "دوامة سقفية",
+    "category": "Ceiling Features",
+    "url": "families/ceiling-vortex/index.html",
+    "preview": "previews/ceiling-vortex.png"
+  },
+  {
+    "id": "floating-cubes",
+    "title": "Floating Cubes",
+    "ar": "المكعبات المعلقة",
+    "category": "Ceiling Features",
+    "url": "families/floating-cubes/index.html",
+    "preview": "previews/floating-cubes.png"
+  },
+  {
+    "id": "origami-canopy",
+    "title": "Origami Canopy",
+    "ar": "مظلة الأوريغامي",
+    "category": "Ceiling Features",
+    "url": "families/origami-canopy/index.html",
+    "preview": "previews/origami-canopy.png"
+  },
+  {
+    "id": "crystal-rain",
+    "title": "Crystal Rain",
+    "ar": "المطر البلوري",
+    "category": "Ceiling Features",
+    "url": "families/crystal-rain/index.html",
+    "preview": "previews/crystal-rain.png"
+  },
+  {
+    "id": "suspended-mobius",
+    "title": "Suspended Möbius",
+    "ar": "شريط موبيوس المعلق",
+    "category": "Ceiling Features",
+    "url": "families/suspended-mobius/index.html",
+    "preview": "previews/suspended-mobius.png"
+  },
+  {
+    "id": "fabric-ocean",
+    "title": "Fabric Ocean",
+    "ar": "الأمواج القماشية",
+    "category": "Ceiling Features",
+    "url": "families/fabric-ocean/index.html",
+    "preview": "previews/fabric-ocean.png"
+  },
+  {
+    "id": "floating-books",
+    "title": "Floating Books",
+    "ar": "الكتب المعلقة",
+    "category": "Ceiling Features",
+    "url": "families/floating-books/index.html",
+    "preview": "previews/floating-books.png"
+  },
+  {
+    "id": "feather-canopy",
+    "title": "Feather Canopy",
+    "ar": "مظلة الريش",
+    "category": "Ceiling Features",
+    "url": "families/feather-canopy/index.html",
+    "preview": "previews/feather-canopy.png"
+  },
+  {
+    "id": "geometric-galaxy",
+    "title": "Geometric Galaxy",
+    "ar": "المجرة الهندسية",
+    "category": "Ceiling Features",
+    "url": "families/geometric-galaxy/index.html",
+    "preview": "previews/geometric-galaxy.png"
   }
 ]
