@@ -718,5 +718,165 @@
     "category": "Biophilic Design",
     "url": "families/biofiltration-column/index.html",
     "preview": "previews/biofiltration-column.png"
+  },
+  {
+    "id": "spiral-bookshelf",
+    "title": "Spiral Bookshelf",
+    "ar": "رف الكتب الحلزوني",
+    "category": "Library Furniture",
+    "url": "families/spiral-bookshelf/index.html",
+    "preview": "previews/spiral-bookshelf.png"
+  },
+  {
+    "id": "book-tunnel",
+    "title": "Book Tunnel",
+    "ar": "نفق الكتب",
+    "category": "Library Furniture",
+    "url": "families/book-tunnel/index.html",
+    "preview": "previews/book-tunnel.png"
+  },
+  {
+    "id": "honeycomb-library",
+    "title": "Honeycomb Library",
+    "ar": "مكتبة خلية النحل",
+    "category": "Library Furniture",
+    "url": "families/honeycomb-library/index.html",
+    "preview": "previews/honeycomb-library.png"
+  },
+  {
+    "id": "rotating-bookshelf",
+    "title": "Rotating Bookshelf",
+    "ar": "رف كتب دوار",
+    "category": "Library Furniture",
+    "url": "families/rotating-bookshelf/index.html",
+    "preview": "previews/rotating-bookshelf.png"
+  },
+  {
+    "id": "book-arch",
+    "title": "Book Arch",
+    "ar": "قوس الكتب",
+    "category": "Library Furniture",
+    "url": "families/book-arch/index.html",
+    "preview": "previews/book-arch.png"
+  },
+  {
+    "id": "floating-display-shelf",
+    "title": "Floating Display Shelf",
+    "ar": "رف عرض عائم",
+    "category": "Library Furniture",
+    "url": "families/floating-display-shelf/index.html",
+    "preview": "previews/floating-display-shelf.png"
+  },
+  {
+    "id": "expandable-archive",
+    "title": "Expandable Archive",
+    "ar": "أرشيف قابل للتوسعة",
+    "category": "Library Furniture",
+    "url": "families/expandable-archive/index.html",
+    "preview": "previews/expandable-archive.png"
+  },
+  {
+    "id": "exhibition-drawer-wall",
+    "title": "Exhibition Drawer Wall",
+    "ar": "جدار أدراج المعرض",
+    "category": "Library Furniture",
+    "url": "families/exhibition-drawer-wall/index.html",
+    "preview": "previews/exhibition-drawer-wall.png"
+  },
+  {
+    "id": "book-tower",
+    "title": "Book Tower",
+    "ar": "برج الكتب",
+    "category": "Library Furniture",
+    "url": "families/book-tower/index.html",
+    "preview": "previews/book-tower.png"
+  },
+  {
+    "id": "suspended-bookshelf",
+    "title": "Suspended Bookshelf",
+    "ar": "رف الكتب المعلق",
+    "category": "Library Furniture",
+    "url": "families/suspended-bookshelf/index.html",
+    "preview": "previews/suspended-bookshelf.png"
+  },
+  {
+    "id": "mechanical-solar-system",
+    "title": "Mechanical Solar System",
+    "ar": "النظام الشمسي الميكانيكي",
+    "category": "Science Exhibits",
+    "url": "families/mechanical-solar-system/index.html",
+    "preview": "previews/mechanical-solar-system.png"
+  },
+  {
+    "id": "periodic-table-wall",
+    "title": "Periodic Table Wall",
+    "ar": "جدار الجدول الدوري",
+    "category": "Science Exhibits",
+    "url": "families/periodic-table-wall/index.html",
+    "preview": "previews/periodic-table-wall.png"
+  },
+  {
+    "id": "giant-pendulum",
+    "title": "Giant Pendulum",
+    "ar": "البندول العملاق",
+    "category": "Science Exhibits",
+    "url": "families/giant-pendulum/index.html",
+    "preview": "previews/giant-pendulum.png"
+  },
+  {
+    "id": "wave-physics-machine",
+    "title": "Wave Physics Machine",
+    "ar": "آلة فيزياء الأمواج",
+    "category": "Science Exhibits",
+    "url": "families/wave-physics-machine/index.html",
+    "preview": "previews/wave-physics-machine.png"
+  },
+  {
+    "id": "molecular-sculpture",
+    "title": "Molecular Sculpture",
+    "ar": "منحوتة الجزيئات",
+    "category": "Science Exhibits",
+    "url": "families/molecular-sculpture/index.html",
+    "preview": "previews/molecular-sculpture.png"
+  },
+  {
+    "id": "structural-force-lab",
+    "title": "Structural Force Lab",
+    "ar": "مختبر القوى الإنشائية",
+    "category": "Science Exhibits",
+    "url": "families/structural-force-lab/index.html",
+    "preview": "previews/structural-force-lab.png"
+  },
+  {
+    "id": "hydraulic-learning-station",
+    "title": "Hydraulic Learning Station",
+    "ar": "محطة تعليم الهيدروليكا",
+    "category": "Science Exhibits",
+    "url": "families/hydraulic-learning-station/index.html",
+    "preview": "previews/hydraulic-learning-station.png"
+  },
+  {
+    "id": "earth-layers-model",
+    "title": "Earth Layers Model",
+    "ar": "نموذج طبقات الأرض",
+    "category": "Science Exhibits",
+    "url": "families/earth-layers-model/index.html",
+    "preview": "previews/earth-layers-model.png"
+  },
+  {
+    "id": "optical-illusion-lab",
+    "title": "Optical Illusion Lab",
+    "ar": "مختبر الخدع البصرية",
+    "category": "Science Exhibits",
+    "url": "families/optical-illusion-lab/index.html",
+    "preview": "previews/optical-illusion-lab.png"
+  },
+  {
+    "id": "engineering-gear-wall",
+    "title": "Engineering Gear Wall",
+    "ar": "جدار التروس الهندسية",
+    "category": "Science Exhibits",
+    "url": "families/engineering-gear-wall/index.html",
+    "preview": "previews/engineering-gear-wall.png"
   }
 ]
