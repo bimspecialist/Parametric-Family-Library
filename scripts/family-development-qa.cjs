@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const catalog=JSON.parse(fs.readFileSync('families.json','utf8')), fresh=catalog.slice(26);
-assert.equal(catalog.length,130);assert.equal(new Set(catalog.map(f=>f.id)).size,130);
+assert(catalog.length>=130);assert.equal(new Set(catalog.map(f=>f.id)).size,catalog.length);
 for(const f of catalog)assert(fs.existsSync(f.url),f.url);
 const root=process.cwd(),types={'.html':'text/html; charset=utf-8','.json':'application/json','.webp':'image/webp','.png':'image/png'};
 const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(root+path.sep)){res.writeHead(403);return res.end()}fs.readFile(p,(e,b)=>{if(e){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':types[path.extname(p)]||'application/octet-stream'});res.end(b)})});

@@ -23,6 +23,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node scripts/previews.cjs
       - run: node scripts/brand-smoke.cjs
+      - run: node scripts/family-development-qa.cjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

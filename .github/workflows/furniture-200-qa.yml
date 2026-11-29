@@ -1,0 +1,21 @@
+name: Validate furniture and reference images
+on:
+  push:
+    branches: [furniture-200]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/previews.cjs
+      - run: node scripts/brand-smoke.cjs
+      - run: node scripts/family-development-qa.cjs
