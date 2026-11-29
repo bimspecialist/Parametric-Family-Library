@@ -31,7 +31,7 @@ function replaceRequired(s,a,b,id){assert(s.includes(a),id+' missing patch: '+a.
 function optional(s,a,b){return s.includes(a)?s.replaceAll(a,b):s}
 function patchGeometry(s,id){
  // Repair mistaken ball radius/material argument order in duplicated furniture builders.
- s=s.replace(/ball\(([^;\n]*?),(\d+),\2,"support"\)/g,'ball($1,$2,"support",$2)');
+ // Existing ball(name,x,y,z,r,mat,rz) calls already supply the correct arguments.
  // Distinct island modules sized to both radial and neighbour clearances.
  s=optional(s,'let r=w*.34;for(let i=0;i<n;i++){let a=2*P*i/n,x=r*.56*Math.cos(a),y=r*.56*Math.sin(a);ellipse("Island_"+i,x,y,s-90,r*.38,r*.30,90,i%2?"accent":"main");ellipse("Base_"+i,x,y,0,r*.27,r*.21,s-90,"support")}ellipse("Center",0,0,s-80,r*.22,r*.22,80,"accent")','let r=Math.min(w,d)*.48,orbit=r*.72,rr=Math.min(orbit*Math.sin(P/n)*.88,r*.30);for(let i=0;i<n;i++){let a=2*P*i/n,x=orbit*Math.cos(a),y=orbit*Math.sin(a);ellipse("Island_"+i,x,y,s-90,rr,rr,90,i%2?"accent":"main");ellipse("Base_"+i,x,y,0,rr*.8,rr*.8,s-90,"support")}ellipse("Center",0,0,s-80,r*.18,r*.18,80,"accent");ellipse("Center_base",0,0,0,r*.15,r*.15,s-80,"support")');
  s=optional(s,'[w*.42,0,s],[w*.42,0,s+230]','[w*.42,-d*.20,s],[w*.42,-d*.20,s+230]');
