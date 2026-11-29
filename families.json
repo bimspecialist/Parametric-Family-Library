@@ -878,5 +878,165 @@
     "category": "Science Exhibits",
     "url": "families/engineering-gear-wall/index.html",
     "preview": "previews/engineering-gear-wall.png"
+  },
+  {
+    "id": "rotating-partition",
+    "title": "Rotating Partition",
+    "ar": "قاطع دوار",
+    "category": "Flexible Spaces",
+    "url": "families/rotating-partition/index.html",
+    "preview": "previews/rotating-partition.png"
+  },
+  {
+    "id": "accordion-wall",
+    "title": "Accordion Wall",
+    "ar": "جدار أكورديون",
+    "category": "Flexible Spaces",
+    "url": "families/accordion-wall/index.html",
+    "preview": "previews/accordion-wall.png"
+  },
+  {
+    "id": "acoustic-meeting-pod",
+    "title": "Acoustic Meeting Pod",
+    "ar": "كبسولة اجتماعات صوتية",
+    "category": "Flexible Spaces",
+    "url": "families/acoustic-meeting-pod/index.html",
+    "preview": "previews/acoustic-meeting-pod.png"
+  },
+  {
+    "id": "focus-capsule",
+    "title": "Focus Capsule",
+    "ar": "كبسولة التركيز",
+    "category": "Flexible Spaces",
+    "url": "families/focus-capsule/index.html",
+    "preview": "previews/focus-capsule.png"
+  },
+  {
+    "id": "expandable-classroom",
+    "title": "Expandable Classroom",
+    "ar": "فصل قابل للتوسعة",
+    "category": "Flexible Spaces",
+    "url": "families/expandable-classroom/index.html",
+    "preview": "previews/expandable-classroom.png"
+  },
+  {
+    "id": "transparent-collaboration-pod",
+    "title": "Transparent Collaboration Pod",
+    "ar": "كبسولة تعاون شفافة",
+    "category": "Flexible Spaces",
+    "url": "families/transparent-collaboration-pod/index.html",
+    "preview": "previews/transparent-collaboration-pod.png"
+  },
+  {
+    "id": "modular-podcast-booth",
+    "title": "Modular Podcast Booth",
+    "ar": "كابينة بودكاست معيارية",
+    "category": "Flexible Spaces",
+    "url": "families/modular-podcast-booth/index.html",
+    "preview": "previews/modular-podcast-booth.png"
+  },
+  {
+    "id": "sliding-exhibition-wall",
+    "title": "Sliding Exhibition Wall",
+    "ar": "جدار عرض منزلق",
+    "category": "Flexible Spaces",
+    "url": "families/sliding-exhibition-wall/index.html",
+    "preview": "previews/sliding-exhibition-wall.png"
+  },
+  {
+    "id": "foldable-study-station",
+    "title": "Foldable Study Station",
+    "ar": "محطة دراسة قابلة للطي",
+    "category": "Flexible Spaces",
+    "url": "families/foldable-study-station/index.html",
+    "preview": "previews/foldable-study-station.png"
+  },
+  {
+    "id": "immersive-meditation-pod",
+    "title": "Immersive Meditation Pod",
+    "ar": "كبسولة التأمل الغامرة",
+    "category": "Flexible Spaces",
+    "url": "families/immersive-meditation-pod/index.html",
+    "preview": "previews/immersive-meditation-pod.png"
+  },
+  {
+    "id": "infinity-mirror-portal",
+    "title": "Infinity Mirror Portal",
+    "ar": "بوابة مرآة اللانهاية",
+    "category": "Optical Installations",
+    "url": "families/infinity-mirror-portal/index.html",
+    "preview": "previews/infinity-mirror-portal.png"
+  },
+  {
+    "id": "anamorphic-sculpture",
+    "title": "Anamorphic Sculpture",
+    "ar": "منحوتة المنظور المتحول",
+    "category": "Optical Installations",
+    "url": "families/anamorphic-sculpture/index.html",
+    "preview": "previews/anamorphic-sculpture.png"
+  },
+  {
+    "id": "gravity-illusion",
+    "title": "Gravity Illusion",
+    "ar": "خدعة الجاذبية",
+    "category": "Optical Installations",
+    "url": "families/gravity-illusion/index.html",
+    "preview": "previews/gravity-illusion.png"
+  },
+  {
+    "id": "kinetic-rings",
+    "title": "Kinetic Rings",
+    "ar": "الحلقات الحركية",
+    "category": "Optical Installations",
+    "url": "families/kinetic-rings/index.html",
+    "preview": "previews/kinetic-rings.png"
+  },
+  {
+    "id": "inverted-pyramid",
+    "title": "Inverted Pyramid",
+    "ar": "الهرم المقلوب",
+    "category": "Optical Installations",
+    "url": "families/inverted-pyramid/index.html",
+    "preview": "previews/inverted-pyramid.png"
+  },
+  {
+    "id": "impossible-staircase",
+    "title": "Impossible Staircase",
+    "ar": "السلم المستحيل",
+    "category": "Optical Installations",
+    "url": "families/impossible-staircase/index.html",
+    "preview": "previews/impossible-staircase.png"
+  },
+  {
+    "id": "digital-black-hole",
+    "title": "Digital Black Hole",
+    "ar": "الثقب الأسود الرقمي",
+    "category": "Optical Installations",
+    "url": "families/digital-black-hole/index.html",
+    "preview": "previews/digital-black-hole.png"
+  },
+  {
+    "id": "floating-island",
+    "title": "Floating Island",
+    "ar": "الجزيرة المعلقة",
+    "category": "Optical Installations",
+    "url": "families/floating-island/index.html",
+    "preview": "previews/floating-island.png"
+  },
+  {
+    "id": "morphing-sphere",
+    "title": "Morphing Sphere",
+    "ar": "الكرة المتحولة",
+    "category": "Optical Installations",
+    "url": "families/morphing-sphere/index.html",
+    "preview": "previews/morphing-sphere.png"
+  },
+  {
+    "id": "the-fourth-dimension",
+    "title": "The Fourth Dimension",
+    "ar": "البعد الرابع - تسراكت",
+    "category": "Optical Installations",
+    "url": "families/the-fourth-dimension/index.html",
+    "preview": "previews/the-fourth-dimension.png"
   }
 ]
