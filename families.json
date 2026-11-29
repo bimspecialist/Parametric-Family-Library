@@ -558,5 +558,165 @@
     "category": "Lighting",
     "url": "families/light-helix-tower/index.html",
     "preview": "previews/light-helix-tower.png"
+  },
+  {
+    "id": "digital-sand-table",
+    "title": "Digital Sand Table",
+    "ar": "طاولة الرمل الرقمية",
+    "category": "Interactive Exhibits",
+    "url": "families/digital-sand-table/index.html",
+    "preview": "previews/digital-sand-table.png"
+  },
+  {
+    "id": "flip-dot-wall",
+    "title": "Flip Dot Wall",
+    "ar": "جدار الأقراص المتقلبة",
+    "category": "Interactive Exhibits",
+    "url": "families/flip-dot-wall/index.html",
+    "preview": "previews/flip-dot-wall.png"
+  },
+  {
+    "id": "robotic-drawing-station",
+    "title": "Robotic Drawing Station",
+    "ar": "محطة الرسم الروبوتي",
+    "category": "Interactive Exhibits",
+    "url": "families/robotic-drawing-station/index.html",
+    "preview": "previews/robotic-drawing-station.png"
+  },
+  {
+    "id": "digital-memory-wall",
+    "title": "Digital Memory Wall",
+    "ar": "جدار الذاكرة الرقمية",
+    "category": "Interactive Exhibits",
+    "url": "families/digital-memory-wall/index.html",
+    "preview": "previews/digital-memory-wall.png"
+  },
+  {
+    "id": "gesture-mirror",
+    "title": "Gesture Mirror",
+    "ar": "مرآة التفاعل بالإيماءات",
+    "category": "Interactive Exhibits",
+    "url": "families/gesture-mirror/index.html",
+    "preview": "previews/gesture-mirror.png"
+  },
+  {
+    "id": "interactive-data-sculpture",
+    "title": "Interactive Data Sculpture",
+    "ar": "منحوتة البيانات التفاعلية",
+    "category": "Interactive Exhibits",
+    "url": "families/interactive-data-sculpture/index.html",
+    "preview": "previews/interactive-data-sculpture.png"
+  },
+  {
+    "id": "digital-twin-table",
+    "title": "Digital Twin Table",
+    "ar": "طاولة التوأم الرقمي",
+    "category": "Interactive Exhibits",
+    "url": "families/digital-twin-table/index.html",
+    "preview": "previews/digital-twin-table.png"
+  },
+  {
+    "id": "ai-conversation-booth",
+    "title": "AI Conversation Booth",
+    "ar": "كابينة المحادثة الذكية",
+    "category": "Interactive Exhibits",
+    "url": "families/ai-conversation-booth/index.html",
+    "preview": "previews/ai-conversation-booth.png"
+  },
+  {
+    "id": "interactive-language-wall",
+    "title": "Interactive Language Wall",
+    "ar": "جدار تعلم اللغات",
+    "category": "Interactive Exhibits",
+    "url": "families/interactive-language-wall/index.html",
+    "preview": "previews/interactive-language-wall.png"
+  },
+  {
+    "id": "digital-time-capsule",
+    "title": "Digital Time Capsule",
+    "ar": "كبسولة الزمن الرقمية",
+    "category": "Interactive Exhibits",
+    "url": "families/digital-time-capsule/index.html",
+    "preview": "previews/digital-time-capsule.png"
+  },
+  {
+    "id": "moss-sculpture-wall",
+    "title": "Moss Sculpture Wall",
+    "ar": "جدار الطحالب النحتي",
+    "category": "Biophilic Design",
+    "url": "families/moss-sculpture-wall/index.html",
+    "preview": "previews/moss-sculpture-wall.png"
+  },
+  {
+    "id": "floating-garden",
+    "title": "Floating Garden",
+    "ar": "حديقة معلقة",
+    "category": "Biophilic Design",
+    "url": "families/floating-garden/index.html",
+    "preview": "previews/floating-garden.png"
+  },
+  {
+    "id": "bubble-water-wall",
+    "title": "Bubble Water Wall",
+    "ar": "جدار فقاعات الماء",
+    "category": "Biophilic Design",
+    "url": "families/bubble-water-wall/index.html",
+    "preview": "previews/bubble-water-wall.png"
+  },
+  {
+    "id": "rain-curtain",
+    "title": "Rain Curtain",
+    "ar": "ستارة المطر",
+    "category": "Biophilic Design",
+    "url": "families/rain-curtain/index.html",
+    "preview": "previews/rain-curtain.png"
+  },
+  {
+    "id": "aquaponic-tower",
+    "title": "Aquaponic Tower",
+    "ar": "برج الزراعة المائية",
+    "category": "Biophilic Design",
+    "url": "families/aquaponic-tower/index.html",
+    "preview": "previews/aquaponic-tower.png"
+  },
+  {
+    "id": "solar-learning-station",
+    "title": "Solar Learning Station",
+    "ar": "محطة تعليم الطاقة الشمسية",
+    "category": "Biophilic Design",
+    "url": "families/solar-learning-station/index.html",
+    "preview": "previews/solar-learning-station.png"
+  },
+  {
+    "id": "recycled-material-wall",
+    "title": "Recycled Material Wall",
+    "ar": "جدار المواد المعاد تدويرها",
+    "category": "Biophilic Design",
+    "url": "families/recycled-material-wall/index.html",
+    "preview": "previews/recycled-material-wall.png"
+  },
+  {
+    "id": "indoor-terrarium-pods",
+    "title": "Indoor Terrarium Pods",
+    "ar": "كبسولات النباتات الداخلية",
+    "category": "Biophilic Design",
+    "url": "families/indoor-terrarium-pods/index.html",
+    "preview": "previews/indoor-terrarium-pods.png"
+  },
+  {
+    "id": "wind-energy-exhibit",
+    "title": "Wind Energy Exhibit",
+    "ar": "معرض طاقة الرياح",
+    "category": "Biophilic Design",
+    "url": "families/wind-energy-exhibit/index.html",
+    "preview": "previews/wind-energy-exhibit.png"
+  },
+  {
+    "id": "biofiltration-column",
+    "title": "Biofiltration Column",
+    "ar": "عمود الترشيح الحيوي",
+    "category": "Biophilic Design",
+    "url": "families/biofiltration-column/index.html",
+    "preview": "previews/biofiltration-column.png"
   }
 ]
