@@ -34,5 +34,16 @@ function panel(name,x,y,w,h,z,t,fn,mat="main",nx=10,ny=8){let v=[],f=[],s=(nx+1)
 function rail(w,h){box("Backing", -w/2,-h/2,0,w,h,18,"support")}
 function hang(name,x,y,z){beam(name,[x,y,0],[x,y,z],5,"support",8)}
 return {out,pi,ta,sin,cos,add,sweep,poly,box,ellipse,beam,path,ring,ball,panel,rail,hang};
-})();((p,g)=>{let a=p.angle*Math.PI/180,w=p.width,h=p.height,s=w*.35;g.box("Base",-w/2,-w*.25,0,w,w*.5,50,"support");g.beam("Spine",[0,0,50],[h*.25*Math.sin(a),0,h],20,"support");for(let i=0;i<p.count;i++){let z=150+(h-300)*i/(p.count-1),x=h*.25*Math.sin(a)*z/h,b=a*(i%2?1:-1),t=Math.min(s,h/p.count*.6);let sections=[-s/2,s/2].map(y=>[[-s/2,-t/2],[s/2,-t/2],[s/2,t/2],[-s/2,t/2]].map(([u,v])=>[x+u*Math.cos(b)-v*Math.sin(b),y,z+u*Math.sin(b)+v*Math.cos(b)]));g.sweep("Block_"+i,sections,i%2?"accent":"main")}})(p,g);for(const o of g.out)o.v=o.v.map(([x,y,z])=>mount==="Wall"?[x,-z,y]:mount==="Ceiling"?[x,-y,-z]:[x,y,z]);return g.out;});</script></html>
+})();((p,g)=>{
+  const a=p.angle*Math.PI/180,n=p.count,w=p.width,base=50;
+  const side=(p.height-base)/(n*(Math.cos(a)+Math.sin(a)));
+  const rise=(p.height-base)/n;
+  g.box('Base',-w/2,-w*.36,0,w,w*.72,base,'support');
+  g.beam('Spine',[0,0,base],[0,0,p.height-rise*.48],Math.min(18,side*.09),'support');
+  for(let i=0;i<n;i++){
+    const b=i%2?a:-a,z=base+(i+.5)*rise;
+    g.sweep('Block_'+i,[-side/2,side/2].map(y=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
+      [side*.5*(u*Math.cos(b)-v*Math.sin(b)),y,z+side*.5*(u*Math.sin(b)+v*Math.cos(b))])),i%2?'accent':'main');
+  }
+})(p,g);for(const o of g.out)o.v=o.v.map(([x,y,z])=>mount==="Wall"?[x,-z,y]:mount==="Ceiling"?[x,-y,-z]:[x,y,z]);return g.out;});</script></html>
 <script src="../../assets/export-formats.js"></script>
