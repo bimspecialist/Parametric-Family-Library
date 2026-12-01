@@ -522,7 +522,8 @@ function buildReferenceFurniture(id, p, g, familyType) {
     function elevation(u,v){
       const crest=sculpted?.18+.58*Math.exp(-((u-.55)**2)/.014)+.23*Math.exp(-((u-.21)**2)/.005)+.18*Math.exp(-((u-.92)**2)/.004):
         .12+.88*(.5+.5*Math.sin(u*2*pi*(modules*.52)-.8))**1.5*(.40+.60*u);
-      return s+(h-s)*crest*(sculpted?Math.pow(v,1.72):.81+.19*v);
+      const rise=Math.max(0,(v-.18)/.82);
+      return s+(h-s)*crest*(sculpted?rise*rise*(3-2*rise):.81+.19*v);
     }
     for(let m=0;m<modules;m++){
       const left=-w/2+m*moduleWidth;
@@ -591,9 +592,10 @@ function buildReferenceFurniture(id, p, g, familyType) {
       const R=Math.min(w*.49,d*.48);
       ellipse('Rotating_dais',0,0,0,R,R,s*.17,'support');
       g.ring('Dais_diffuser',0,0,12,R-4,5,'diffuser');
-      const stations=Array.from({length:35},(_,i)=>{
-        const a=pi*i/34,x=R*.91*Math.cos(a),y=R*.86*Math.sin(a),Z=s*.25+(h-s*.25)*Math.cos(a/2);
-        return [[x,y,s*.17],[x*.91,y*.91,s*.17],[x*.91,y*.91,Z],[x,y,Z]];
+      const stations=Array.from({length:49},(_,i)=>{
+        const a=pi*i/48,x=-R*.88*Math.cos(a),y=R*(.22+.61*Math.sin(a));
+        const u=(1-Math.cos(a))/2,Z=s*.24+(h-s*.24)*Math.sqrt(1-(1-u)**3);
+        return [[x,y+20,s*.17],[x,y-20,s*.17],[x,y-20,Z],[x,y+20,Z]];
       });
       sweep('Curved_display_surround',stations,'accent');
       g.path('Surround_diffuser',stations.map(section=>{const [X,Y,Z]=section[2];return [X*.992,Y*.992,Z-13]}),5,'diffuser');
@@ -605,8 +607,9 @@ function buildReferenceFurniture(id, p, g, familyType) {
           beam('Shelf_stay_'+i+'_'+side,[X,back,z-25],[X,R*.57,z],7,'support');
         }
       }
-      block('Display_screen',R*.25,R*.65,h*.56,R*.84,R*.06,h*.30,'support');
-      block('Screen_glass',R*.25,R*.618,h*.56+7,R*.80,3,h*.30-14,'display');
+      block('Display_screen',R*.26,R*.61,h*.53,R*.69,R*.05,h*.27,'support');
+      block('Screen_glass',R*.26,R*.583,h*.53+7,R*.69-14,3,h*.27-14,'display');
+      beam('Monitor_bracket',[R*.26,R*.78,h*.66],[R*.26,R*.62,h*.66],10,'support');
       beam('Side_table_post',[R*.73,-R*.22,s*.17],[R*.73,-R*.22,s*1.1],10);
       ellipse('Side_table',R*.73,-R*.22,s*1.1,R*.17,R*.17,14,'accent');
       loungeChair('Swivel_chair',0,-R*.17,R*1.12,R*.85,0);
