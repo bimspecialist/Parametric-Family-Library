@@ -13,7 +13,7 @@ plastic:{name:'Moulded polymer / بوليمر',color:'#366779',ks:.24,ns:50,kind
 glass:{name:'Tinted glass appearance / مظهر زجاج ملون',color:'#a5d2d6',ks:.65,ns:120,kind:'glass'},
 rubber:{name:'Rubber / مطاط',color:'#292d30',ks:.03,ns:7,kind:'solid'},
 };
-const roleDefaults=i=>i<30?['fabric','steel','felt']:i<50?['oak','steel','laminate']:i<60?['oak','steel','fabric']:['fabric','steel','walnut'];
+const roleDefaults=i=>i===66?['laminate','steel','walnut']:i===67?['felt','steel','oak']:i===68?['laminate','steel','walnut']:i===69?['oak','steel','oak']:i<30?['fabric','steel','felt']:i<50?['oak','steel','laminate']:i<60?['oak','steel','fabric']:['fabric','steel','walnut'];
 const materialCode=String.raw`
 const finishLibrary=__FINISHES__,defaultFinishes=__DEFAULTS__,slots=['main','support','accent'];
 const labels=['Primary','Structure','Accent'];const finishState={};
@@ -63,7 +63,8 @@ function patchApp(s,f,i){let id=f.id;
  s=replaceRequired(s,'function draw(){',materialCode.replace('__FINISHES__',JSON.stringify(finishes)).replace('__DEFAULTS__',JSON.stringify(roleDefaults(i)))+'\nfunction draw(){',id);
  s=replaceRequired(s,'ctx.fillStyle="#eff4f8";ctx.fillRect(0,0,w,h);','let bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#f8fafb");bg.addColorStop(1,"#dfe6eb");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);',id);
  s=replaceRequired(s,'let s=.85*Math.min(w/Math.max(1,xmax-xmin),h/Math.max(1,ymax-ymin));','let s=.80*Math.min(w/Math.max(1,xmax-xmin),h/Math.max(1,ymax-ymin));wcoord=q=>[w/2+(q[0]-(xmin+xmax)/2)*s,h/2+(q[1]-(ymin+ymax)/2)*s];',id);
- s=replaceRequired(s,'ctx.fillStyle=$(f.mat).value;ctx.fill();ctx.strokeStyle="#17283b50";ctx.lineWidth=1;ctx.stroke()','faceMaterial(f);ctx.strokeStyle="#17283b24";ctx.lineWidth=.65;ctx.stroke()',id);
+ s=replaceRequired(s,id==='sculptural-landmark-bench'?'ctx.fillStyle=$(f.mat).value;ctx.fill();ctx.strokeStyle="#17283b12";ctx.lineWidth=.4;ctx.stroke()':'ctx.fillStyle=$(f.mat).value;ctx.fill();ctx.strokeStyle="#17283b50";ctx.lineWidth=1;ctx.stroke()',
+  id==='sculptural-landmark-bench'?'faceMaterial(f);ctx.strokeStyle="#17283b12";ctx.lineWidth=.4;ctx.stroke()':'faceMaterial(f);ctx.strokeStyle="#17283b24";ctx.lineWidth=.65;ctx.stroke()',id);
  s=replaceRequired(s,'$("mtl").onclick=()=>dl(d.id+".mtl",mtl());','$("mtl").onclick=()=>dl(d.id+".mtl",enhancedMTL());',id);
  s=replaceRequired(s,'colors:Object.fromEntries(["main","support","accent"].map(k=>[k,$(k).value]))','finishes:saveFinishes(),colors:Object.fromEntries(["main","support","accent"].map(k=>[k,$(k).value]))',id);
  s=replaceRequired(s,'if(d.mounts.includes(q.mount))$("mount").value=q.mount;','if(d.mounts.includes(q.mount))$("mount").value=q.mount;loadFinishes(q.finishes);',id);
