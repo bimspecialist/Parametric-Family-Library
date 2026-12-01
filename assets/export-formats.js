@@ -36,6 +36,70 @@
   note.style.display='block';
   note.textContent='STL / PLY / DXF: mm, Z-up. glTF / GLB: metres, Y-up. IFC4: generic tessellated BIM elements (mm); review classification and properties in your BIM software.';
   controls.after(note);
+  function readMaterials(){
+    const materials=new Map();
+    if(!window.bimExportMTL)return materials;
+    let current;
+    for(const line of window.bimExportMTL().split(/\r?\n/)){
+      const [op,...args]=line.trim().split(/\s+/);
+      if(op==='newmtl'){current={};materials.set(args.join(' '),current);}
+      else if(current){
+        if(op==='Kd')current.rgb=args.slice(0,3).map(Number);
+        if(op==='Ns')current.gloss=Number(args[0]);
+        if(op==='d'||op==='Tr')current.alpha=op==='d'?Number(args[0]):1-Number(args[0]);
+      }
+    }
+    return materials;
+  }
+  // The original interactive exhibits draw custom technical views. Offer a
+  // studio view of their current OBJ selection alongside those controls.
+  if(!window.bimExportParts&&window.bimExportMTL){
+    const rendererURL=new URL('mesh-preview.js',document.currentScript.src).href;
+    let renderer;
+    const open=document.createElement('button');
+    open.textContent='Shaded 3D / معاينة الخامات';
+    button.before(open);
+    open.onclick=async()=>{
+      open.disabled=true;
+      try{
+        if(!window.drawFamilyMesh){
+          renderer??=new Promise((resolve,reject)=>{
+            const script=document.createElement('script');script.onload=resolve;
+            script.onerror=()=>{renderer=undefined;reject(Error('Could not load the material preview'));};
+            script.src=rendererURL;document.head.append(script);
+          });
+          await renderer;
+        }
+        const mesh=parseOBJ(window.bimExportOBJ()).map(part=>{
+          const indices=[...new Set(part.f.flat())],remap=new Map(indices.map((i,j)=>[i,j]));
+          return {...part,v:indices.map(i=>part.v[i]),f:part.f.map(face=>face.map(i=>remap.get(i)))};
+        });
+        const colors={},opacity={};
+        for(const [name,mat] of readMaterials()){
+          if(mat.rgb)colors[name]='#'+mat.rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*255))).toString(16).padStart(2,'0')).join('');
+          opacity[name]=Math.min(1,Math.max(0,mat.alpha??1));
+        }
+        const dialog=document.createElement('dialog');dialog.setAttribute('aria-label',open.textContent);
+        dialog.style='width:min(88vw,1150px);border:0;border-radius:12px;padding:12px;color:#213042';
+        const canvas=document.createElement('canvas'),close=document.createElement('button');
+        canvas.tabIndex=0;canvas.setAttribute('aria-label','Rotate with arrow keys or drag / اسحب لتدوير المجسم');
+        canvas.style='width:100%;height:min(64vh,610px);display:block;touch-action:none;cursor:grab';
+        close.textContent='Close / إغلاق';close.onclick=()=>dialog.close();
+        dialog.append(canvas,close);document.body.append(dialog);
+        let yaw=2.82,pitch=.30,frame=0;
+        const render=()=>window.drawFamilyMesh(canvas,mesh,'3d',yaw,pitch,{}, {colors,opacity});
+        const move=(dx,dy)=>{yaw+=dx;pitch=Math.max(-1.45,Math.min(1.45,pitch+dy));if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});};
+        let last;
+        canvas.onpointerdown=e=>{last=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);};
+        canvas.onpointermove=e=>{if(!last)return;move((e.clientX-last[0])*.009,(e.clientY-last[1])*.008);last=[e.clientX,e.clientY];};
+        canvas.onlostpointercapture=()=>last=null;
+        canvas.onkeydown=e=>{const d={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]}[e.key];if(d){e.preventDefault();move(...d);}};
+        dialog.onclose=()=>{cancelAnimationFrame(frame);dialog.remove();open.focus();};
+        dialog.showModal();render();
+      }catch(error){alert(error.message);}
+      finally{open.disabled=false;}
+    };
+  }
 
   function parseOBJ(text) {
     const vertices = [], parts = [];
@@ -45,7 +109,7 @@
       const line=raw.trim(), values=line.split(/\s+/), op=values.shift();
       if (op==='v') vertices.push(values.slice(0,3).map(Number));
       else if (op==='o' || op==='g') {current={name:values.join('_')||'part',mat:current.mat,v:vertices,f:[]};parts.push(current);}
-      else if (op==='usemtl') {if (current.f.length) {current={name:current.name,mat:values[0],v:vertices,f:[]};parts.push(current);} else current.mat=values[0];}
+      else if (op==='usemtl') {const material=values.join(' ');if (current.f.length) {current={name:current.name,mat:material,v:vertices,f:[]};parts.push(current);} else current.mat=material;}
       else if (op==='f') current.f.push(values.map(value=>{const n=Number(value.split('/')[0]);return n>0?n-1:vertices.length+n;}));
     }
     return parts.filter(part=>part.f.length);
@@ -176,22 +240,54 @@
       lines.push('ENDSEC;','END-ISO-10303-21;');
       return new Blob([lines.join('\n')],{type:'application/x-step'});
     }
-    const positions = new Float32Array(tris.length * 9);
-    const indices = new Uint32Array(tris.length * 3);
-    let min = [Infinity,Infinity,Infinity], max = [-Infinity,-Infinity,-Infinity];
-    tris.forEach((t, i) => t.v.forEach((v, j) => {
-      const p = [v[0]/1000, v[2]/1000, -v[1]/1000];
-      p.forEach((n, k) => { positions[9*i+3*j+k] = n; min[k] = Math.min(min[k], n); max[k] = Math.max(max[k], n); });
-      indices[3*i+j] = 3*i+j;
-    }));
-    const vertexBytes = new Uint8Array(positions.buffer);
-    const indexBytes = new Uint8Array(indices.buffer);
-    const binary = new Uint8Array(vertexBytes.length + indexBytes.length);
-    binary.set(vertexBytes); binary.set(indexBytes, vertexBytes.length);
-    const gltf = { asset:{version:'2.0',generator:'BIM Specialist'}, scene:0, scenes:[{nodes:[0]}], nodes:[{mesh:0}],
-      meshes:[{primitives:[{attributes:{POSITION:0},indices:1,mode:4}]}], buffers:[{byteLength:binary.length}],
-      bufferViews:[{buffer:0,byteOffset:0,byteLength:vertexBytes.length,target:34962},{buffer:0,byteOffset:vertexBytes.length,byteLength:indexBytes.length,target:34963}],
-      accessors:[{bufferView:0,componentType:5126,count:positions.length/3,type:'VEC3',min,max},{bufferView:1,componentType:5125,count:indices.length,type:'SCALAR'}] };
+    const mtl=readMaterials();
+    const gltf={asset:{version:'2.0',generator:'BIM Specialist'},scene:0,scenes:[{nodes:[]}],
+      nodes:[],meshes:[],materials:[],buffers:[],bufferViews:[],accessors:[]};
+    const materialIds=new Map(),clamp=v=>Math.min(1,Math.max(0,v));
+    function materialIndex(slot){
+      if(materialIds.has(slot))return materialIds.get(slot);
+      const imported=mtl.get(slot)||{};
+      const finish=document.getElementById(slot+'Finish')?.value||slot;
+      const srgb=imported.rgb||color(colors?.[slot]).map(c=>c/255);
+      const linear=srgb.map(c=>c<=.04045?clamp(c)/12.92:((clamp(c)+.055)/1.055)**2.4);
+      const metallic=/aluminium|chrome|steel|brass|metal/i.test(finish);
+      const roughness=imported.gloss!==undefined?Math.max(.18,(2/(2+Math.max(0,imported.gloss)))**.25):
+        metallic?.36:/fabric|felt|charcoal|sand/.test(finish)?.92:/glass/.test(finish)?.16:.64;
+      const alpha=clamp(imported.alpha??1);
+      const mat={name:slot===finish?slot:slot+' / '+finish,doubleSided:true,
+        pbrMetallicRoughness:{baseColorFactor:[...linear,alpha],metallicFactor:metallic?(finish==='steel'?.28:.82):0,roughnessFactor:roughness}};
+      if(alpha<1)mat.alphaMode='BLEND';
+      if(slot==='diffuser')mat.emissiveFactor=linear.map(v=>v*.7);
+      const i=gltf.materials.push(mat)-1;materialIds.set(slot,i);return i;
+    }
+    // Keep each component in the scene. Triangle lists are contiguous by part
+    // and material, so all accessors can share the same interleaved buffer.
+    const attributes=new Float32Array(tris.length*18);
+    let first=0;
+    while(first<tris.length){
+      const firstTriangle=tris[first];
+      let end=first;
+      const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+      while(end<tris.length&&tris[end].name===firstTriangle.name&&tris[end].mat===firstTriangle.mat){
+        const triangle=tris[end],n=normal(triangle.v);
+        if(!n.some(Boolean))n[2]=1;
+        triangle.v.forEach(([x,y,z],j)=>{
+          const i=end*18+j*6;
+          attributes.set([x/1000,z/1000,-y/1000,n[0],n[2],-n[1]],i);
+          for(let k=0;k<3;k++){min[k]=Math.min(min[k],attributes[i+k]);max[k]=Math.max(max[k],attributes[i+k]);}
+        });
+        end++;
+      }
+      const count=(end-first)*3,offset=first*72;
+      const position=gltf.accessors.push({bufferView:0,byteOffset:offset,componentType:5126,count,type:'VEC3',min,max})-1;
+      const normals=gltf.accessors.push({bufferView:0,byteOffset:offset+12,componentType:5126,count,type:'VEC3'})-1;
+      const mesh=gltf.meshes.push({name:firstTriangle.name,primitives:[{attributes:{POSITION:position,NORMAL:normals},material:materialIndex(firstTriangle.mat)}]})-1;
+      gltf.scenes[0].nodes.push(gltf.nodes.push({mesh,name:firstTriangle.name})-1);
+      first=end;
+    }
+    const binary=new Uint8Array(attributes.buffer);
+    gltf.bufferViews.push({buffer:0,byteOffset:0,byteLength:binary.length,byteStride:24,target:34962});
+    gltf.buffers.push({byteLength:binary.length});
     if (format === 'glTF') {
       let text = ''; for (let i = 0; i < binary.length; i += 8192) text += String.fromCharCode(...binary.subarray(i, i+8192));
       gltf.buffers[0].uri = 'data:application/octet-stream;base64,' + btoa(text);
