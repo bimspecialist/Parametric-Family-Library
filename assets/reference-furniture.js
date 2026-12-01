@@ -526,16 +526,35 @@ function buildReferenceFurniture(id, p, g, familyType) {
     }
     for(let m=0;m<modules;m++){
       const left=-w/2+m*moduleWidth;
-      block('Recessed_plinth_'+m,left+moduleWidth/2,0,0,moduleWidth*.93,d*.76,s*.55,'support');
-      block('Underside_light_'+m,left+moduleWidth/2,-d*.384,s*.49,moduleWidth*.89,9,16,'diffuser');
-      for(const side of [-1,1])block('Subframe_rail_'+m+'_'+side,left+moduleWidth/2,side*d*.33,s*.52,moduleWidth*.97,32,25,'support');
+      block('Recessed_plinth_'+m,left+moduleWidth/2,0,0,moduleWidth*.93,d*.76,sculpted?s*.55:45,'support');
+      if(sculpted){
+        block('Underside_light_'+m,left+moduleWidth/2,-d*.384,s*.49,moduleWidth*.89,9,16,'diffuser');
+        for(const side of [-1,1])block('Subframe_rail_'+m+'_'+side,left+moduleWidth/2,side*d*.33,s*.52,moduleWidth*.97,32,25,'support');
+      }else{
+        for(const side of [-1,1]){
+          const y=side*d*.36,v=.5+y/(d*.96);
+          const rail=Array.from({length:19},(_,i)=>{
+            const x=left+i*moduleWidth/18,z=elevation((x+w/2)/w,v)-s*.28;
+            return [[x,y-12,z-18],[x,y+12,z-18],[x,y+12,z+8],[x,y-12,z+8]];
+          });
+          sweep('Curved_bearer_'+m+'_'+side,rail,'support');
+          const [X,Y,Z]=rail[9][0];
+          beam('Frame_post_'+m+'_'+side,[X,Y,44],[X,Y,Z],12,'support');
+        }
+        const path=Array.from({length:31},(_,i)=>{
+          const x=left+moduleWidth*i/30;
+          return [x,-d*.46,elevation((x+w/2)/w,.02)-s*.28+7];
+        });
+        g.path('Wave_diffuser_'+m,path,6,'diffuser');
+      }
       for(let i=0;i<ribCount;i++){
         const x=left+(i+.5)*moduleWidth/ribCount,breadth=moduleWidth/ribCount*.84;
         const sections=[];
         for(let j=0;j<=12;j++){
           const v=j/12,y=(v-.5)*d*.96,top=elevation((x+w/2)/w,v);
           const L=x-breadth/2,R=x+breadth/2,r=Math.min(3,breadth*.12);
-          sections.push([[L,y,s*.54],[R,y,s*.54],[R,y,top-r],[R-r,y,top],[L+r,y,top],[L,y,top-r]]);
+          const low=sculpted?s*.54:top-s*.28;
+          sections.push([[L,y,low],[R,y,low],[R,y,top-r],[R-r,y,top],[L+r,y,top],[L,y,top-r]]);
         }
         sweep('Timber_rib_'+m+'_'+i,sections,'main');
       }
