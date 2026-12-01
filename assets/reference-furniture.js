@@ -1,0 +1,506 @@
+/* Dimensions are millimetres. Each named solid goes to both the viewer and exporters. */
+function buildReferenceFurniture(id, p, g, familyType) {
+  const {width:w, depth:d, height:h, seat:s, thick:t=35, count:n=4}=p;
+  const {box,beam,ellipse,sweep}=g;
+  const pi=Math.PI;
+  function block(name,x,y,z,width,depth,height,material='main'){
+    box(name,x-width/2,y-depth/2,z,width,depth,height,material);
+  }
+  function pad(name,x,y,z,width,depth,height,material='main'){
+    const profile=[[0,.91],[.16,.985],[.48,1],[.84,.98],[1,.89]];
+    sweep(name,profile.map(([level,size])=>Array.from({length:32},(_,i)=>{
+      const a=2*pi*i/32;
+      const rounded=v=>Math.sign(v)*Math.pow(Math.abs(v),.38);
+      return [x+width*.5*size*rounded(Math.cos(a)),y+depth*.5*size*rounded(Math.sin(a)),z+level*height];
+    })),material);
+  }
+  function sled(name,x,y,z,width,depth,top){
+    for(const side of [-1,1]) {
+      const X=x+side*width*.45;
+      block(name+'_foot_'+side,X,y,z,38,depth,32,'support');
+      for(const end of [-1,1])block(name+'_leg_'+side+'_'+end,X,y+end*(depth/2-19),z+32,38,38,top-z-32,'support');
+    }
+  }
+  function shell(name,W,D,H,wall,shape){
+    // Sweep a U shaped strip over the two jambs and roof. An elliptical crown
+    // produces the cocoon, a smaller corner radius produces the cabinet hood.
+    const radiusX=shape==='egg'?W*.49:Math.min(W*.16,H*.16);
+    const radiusZ=shape==='egg'?H*.55:radiusX;
+    const stations=[[-W/2,0,1,0]];
+    for(let i=0;i<=32;i++){
+      const angle=pi*i/32, sign=i<16?-1:1;
+      stations.push([sign*(W/2-radiusX)-radiusX*Math.cos(angle),H-radiusZ+radiusZ*Math.sin(angle),Math.cos(angle),-Math.sin(angle)]);
+    }
+    stations.push([W/2,0,-1,0]);
+    sweep(name,stations.map(([x,z,nx,nz])=>[[x,-D/2,z],[x,D/2,z],[x+wall*nx,D/2,z+wall*nz],[x+wall*nx,-D/2,z+wall*nz]]),'accent');
+  }
+  function chair(){
+    const swivel=id==='swivel-study-stool', perch=id==='perching-lean-stool', tub=id==='soft-pod-chair', hood=id==='acoustic-study-pod-seat';
+    const wing=id==='privacy-wing-chair', lounge=id==='reading-lounge-chair', tablet=id==='tablet-arm-study-chair'||id==='compact-exam-chair'||hood;
+    const H=h, seatWidth=w*(hood||wing||tub?.82:.94);
+    if(swivel){
+      beam('Swivel_column',[0,0,80],[0,0,s-t],25);
+      for(let i=0;i<5;i++){
+        const a=2*pi*i/5, x=w*.48*Math.cos(a), y=d*.52*Math.sin(a);
+        beam('Base_spoke_'+i,[0,0,110],[x,y,40],16);
+        g.ball('Caster_'+i,x,y,24,24,'support');
+      }
+    }else if(tub||hood){
+      ellipse('Recessed_plinth',0,0,0,w*.40,d*.40,s*.22,'accent');
+      pad('Seat_base',0,0,s*.22,w*.88,d*.86,s*.78-t);
+    }else{
+      for(const side of [-1,1]) for(const end of [-1,1]){
+        beam('Leg_'+side+'_'+end,[side*w*.46,end*d*.46,0],[side*w*.37,end*d*.34,s-t],perch||lounge?24:15,perch||lounge?'accent':'support');
+      }
+      if(perch)beam('Footrest',[-w*.43,-d*.44,s*.30],[w*.43,-d*.44,s*.30],12);
+    }
+    pad('Seat_cushion',0,-d*.055,s-t,seatWidth,d*.86,t);
+    if(tub||wing){
+      const sections=[];
+      for(let i=0;i<=36;i++){
+        const a=-.45+ (pi+.9)*i/36, c=Math.cos(a),b=Math.sin(a);
+        const top=s+H*(wing?.78+.22*Math.max(0,b):.38+.62*Math.max(0,b));
+        sections.push([[w*.49*c,d*.47*b,s-t],[w*.41*c,d*.37*b,s-t],[w*.41*c,d*.37*b,top-10],[w*.49*c,d*.47*b,top]]);
+      }
+      sweep('Wraparound_shell',sections,wing?'accent':'main');
+    }
+    const backHeight=perch?H*.60:H*(hood?.55:1);
+    const before=g.out.length;
+    pad('Back_cushion',0,0,0,seatWidth*.95,backHeight,Math.min(d*.17,85));
+    g.out[before].v=g.out[before].v.map(([x,y,z])=>[x,d*.32+z+y*.10,s+y+backHeight/2]);
+    if(!wing&&!tub&&!hood)for(const side of [-1,1])
+      beam('Back_support_'+side,[side*w*.29,d*.25,s-t],[side*w*.29,d*.38,s+backHeight*.28],15,'support');
+    if(hood){
+      shell('Acoustic_hood',w,d,s+H+75,Math.min(35,w*.05),'round');
+      pad('Rear_lining',0,d*.43,0,w*.90,d*.12,s+H*.95);
+    }
+    if(lounge)for(const a of [-1,1]){
+      beam('Armrest_'+a,[a*w*.47,-d*.42,s+H*.31],[a*w*.47,d*.37,s+H*.4],20,'accent');
+      beam('Front_post_'+a,[a*w*.455,-d*.41,45],[a*w*.47,-d*.42,s+H*.31],18,'accent');
+    }
+    if(tablet){
+      beam('Writing_arm',[-w*.43,-d*.20,s-t],[-w*.43,-d*.20,s+H*.42],14);
+      pad('Writing_tablet',-w*.31,-d*.23,s+H*.42,w*.48,d*.40,25,'accent');
+    }
+  }
+  function nook(){
+    const egg=id==='reading-cocoon-chair'||id==='acoustic-nest-chair';
+    const window=id==='window-reading-perch', gable=id==='book-nook-daybed', study=id==='semi-enclosed-study-nook';
+    const slats=study||id==='alcove-bench-with-side-panels';
+    const inner=w-2*t, opening=gable?inner*.75:inner, center=gable?inner*.125:0;
+    if(gable||slats){
+      for(const side of [-1,1])block('Side_panel_'+side,side*(w-t)/2,0,0,t,d,gable?h*.76:h,'accent');
+      if(gable){
+        for(const side of [-1,1])sweep('Pitched_roof_'+side,[0,1].map(end=>{
+          const x=end?side*w/2:0,z=end?h*.76:h;
+          return [[x,-d/2,z-t],[x,d/2,z-t],[x,d/2,z],[x,-d/2,z]];
+        }),'accent');
+      }else for(let i=0;i<9;i++)block('Canopy_slat_'+i,0,-d*.45+i*d*.1125,h-t,inner,d*.065,t,'accent');
+    }else shell('Enclosure',w,d,h,t,egg?'egg':'round');
+    if(!window)pad('Acoustic_back',center,d*.44,0,opening*.95,t*1.5,h*(egg?.78:gable?.74:.92));
+    if(window||gable){
+      const side=-w*.36;
+      for(let i=1;i<=3;i++)block('Book_shelf_'+i,side,0,s+(h*.70-s)*i/3,w*.20,d*.77,t,'accent');
+      block('Shelf_upright',-w*.25,0,s,t,d*.77,h*.70-s,'accent');
+    }
+    if(study){
+      block('Study_desk',0,d*.17,s*1.60,inner,d*.51,t,'accent');
+      pad('Chair_seat',0,-d*.19,s-65,w*.35,d*.32,65);
+      sled('Chair_frame',0,-d*.19,0,w*.31,d*.28,s-65);
+      pad('Chair_back',0,-d*.34,s,w*.31,65,h*.20);
+      return;
+    }
+    block('Seat_plinth',center,-d*.035,0,opening*.88,d*.77,s*.7,'support');
+    pad('Seat_cushion',center,-d*.035,s*.70,opening*.88,d*.77,s*.30);
+    if(!window)pad('Backrest',center,d*.24,s,opening*.85,d*.21,Math.min(s*.9,(h-s)*.49));
+    pad('Loose_pillow',center-opening*.25,d*.09,s,opening*.26,d*.18,s*.52);
+    if(['privacy-booth-seat','acoustic-nest-chair','canopy-reading-lounger'].includes(id)){
+      beam('Table_stem',[opening*.34,-d*.29,0],[opening*.34,-d*.29,s*1.44],15);
+      ellipse('Side_table',opening*.34,-d*.29,s*1.44,opening*.17,d*.14,24,'accent');
+    }
+    if(id==='curtained-quiet-seat')for(const side of [-1,1]){
+      const folds=Array.from({length:45},(_,i)=>{
+        const x=side*(inner*.48-inner*.20*i/44),y=-d*.46+Math.sin(i*pi/4)*22;
+        return [[x,y,20],[x,y+7,20],[x,y+7,h*.91],[x,y,h*.91]];
+      });
+      sweep('Pleated_curtain_'+side,folds,'main');
+    }
+  }
+  function lounge(){
+    if(id==='nesting-ottoman-set'){
+      const weights=Array.from({length:n},(_,i)=>1-.55*i/Math.max(1,n-1));
+      const sum=weights.reduce((a,b)=>a+b,0);let left=-w/2;
+      weights.forEach((weight,i)=>{
+        const span=w*weight/sum,r=Math.min(span*.48,d*.48);
+        ellipse('Timber_base_'+i,left+span/2,0,0,r*.95,r*.95,s*.12,'accent');
+        ellipse('Ottoman_'+i,left+span/2,0,s*.12,r,r,(s+.20*h)*weight-s*.12);
+        left+=span;
+      });return;
+    }
+    if(id==='terraced-soft-seating'){
+      for(let row=0;row<3;row++)for(let i=0;i<n;i++){
+        const y=-d/2+d*(row+.5)/3,z=s*(row+1)/2;
+        pad('Tier_'+row+'_'+i,-w/2+w*(i+.5)/n,y,0,w/n,d/3,z);
+        if(row===2)pad('Backrest_'+i,-w/2+w*(i+.5)/n,d*.45,z,w/n,d*.10,h);
+      }return;
+    }
+    const circular=id==='circular-social-bench',ribbon=id==='ribbon-lounge-bench'||id==='double-sided-waiting-bench';
+    const timber=circular||ribbon||id==='s-shape-collaboration-bench';
+    const radius=w*.38,depth=circular?Math.min(radius*.55,d):d*.70;
+    function point(u,v,z){
+      if(circular||id==='curved-conversation-sofa'){
+        const angle=(u-.5)*(circular?2*pi:pi*.85);
+        return [(radius+v)*Math.sin(angle),(radius+v)*Math.cos(angle),z];
+      }
+      let offset=0;
+      if(id==='s-shape-collaboration-bench'||id==='island-soft-seating')offset=d*.30*Math.sin(2*pi*u);
+      if(id==='boomerang-lounge-seat')offset=d*.64*(1-Math.abs(2*u-1));
+      return [(u-.5)*w,offset+v,z];
+    }
+    function band(name,i,front,rear,low,high,mat){
+      const sections=Array.from({length:11},(_,j)=>{
+        const u=(i+.007+.986*j/10)/n;
+        return [point(u,front,low),point(u,rear,low),point(u,rear,high),point(u,front,high)];
+      });sweep(name+'_'+i,sections,mat);
+    }
+    for(let i=0;i<n;i++){
+      if(ribbon){
+        const board=(side)=>{
+          const profile=[[-.5*depth,s-30],[-.5*depth,s],[.22*depth,s],[.32*depth,s+32],[.44*depth,s+h],[.44*depth+30,s+h],[.32*depth+30,s+22],[.22*depth,s-30]];
+          sweep('Bent_seat_'+side+'_'+i,[.012,.988].map(k=>profile.map(([y,z])=>point((i+k)/n,side*y+(id==='double-sided-waiting-bench'?-side*depth*.46:0),z))),'accent');
+        };
+        board(1);if(id==='double-sided-waiting-bench')board(-1);
+        if(i===0||i===n-1)sled('End_frame_'+i,(i===0?-.43:.43)*w,0,0,65,depth*.82,s-30);
+        continue;
+      }
+      const seatMat=timber?'accent':'main';
+      band('Plinth',i,-depth*.45,depth*.45,0,timber?s*.82:s*.19,timber?'support':'accent');
+      band('Seat',i,-depth*.5,depth*.5,timber?s*.82:s*.19,s,seatMat);
+      if(id==='modular-lounge-blocks' && (i===0||i===n-1))continue;
+      if(timber){
+        for(let j=0;j<12;j++){
+          const u=(i+(j+.5)/12)/n, v=circular?-depth*.34:depth*.38;
+          beam('Back_slat_'+i+'_'+j,point(u,v,s),point(u,v,s+h),Math.min(20,w/n/24),'accent');
+        }
+      }else band('Backrest',i,depth*.18,depth*.49,s,s+h,'main');
+    }
+  }
+  function shelving(){
+    const bench=id==='integrated-shelf-bench'||id==='step-bookshelf-seating';
+    const tower=id==='feature-book-tower', display=id==='new-arrivals-display-table',cart=id==='mobile-book-cart';
+    const angled=id==='angled-feature-bookcase'||id==='magazine-display-rack',curved=id==='curved-library-shelf';
+    const open=id==='double-faced-bookstack'||cart||display||tower;
+    const base=bench?h*.29:display||tower?h*.22:cart?55:50;
+    const D=bench?d*.60:d;
+    function section(u,Y,z){
+      return [(u-.5)*w,Y+(curved?d*.60*(1-(2*u-1)**2):0)+(angled?z*.14:0),z];
+    }
+    function shelf(name,z,height,depth,mat){
+      sweep(name,Array.from({length:curved?19:2},(_,i)=>{
+        const u=i/(curved?18:1);
+        return [section(u,-depth/2,z),section(u,depth/2,z),section(u,depth/2,z+height),section(u,-depth/2,z+height)];
+      }),mat);
+    }
+    shelf('Base_cabinet',cart?45:0,base-(cart?45:0),d,display||tower||bench?'main':'support');
+    for(let i=0;i<n;i++){
+      const z=base+(h-base-t)*i/Math.max(1,n-1);
+      shelf('Shelf_'+i,z,t,D,'main');
+      if(!open&&!bench&&!curved&&id!=='angled-feature-bookcase'){
+        shelf('Display_lip_'+i,z+t,t*1.4,D*.99,'accent');
+      }
+    }
+    if(tower)block('Central_column',0,0,base,w*.27,D*.45,h-base-t,'support');
+    else for(const side of [-1,1]){
+      const u=side===1?1:0;
+      if(open && id!=='double-faced-bookstack'){
+        for(const end of [-1,1])beam('Upright_'+side+'_'+end,section(u,end*D*.40,base),section(u,end*D*.40,h),16,'support');
+        if(cart)beam('Cart_handle_'+side,section(u,-D*.4,h),section(u,D*.4,h),18,'support');
+      }else sweep('Side_panel_'+side,[u,u-side*t/w].map(a=>[section(a,-D/2,base),section(a,D/2,base),section(a,D/2,h),section(a,-D/2,h)]),'main');
+    }
+    if(!open){
+      sweep('Bookcase_back',Array.from({length:curved?19:2},(_,i)=>{
+        const u=i/(curved?18:1);
+        return [section(u,D/2,base),section(u,D/2+t,base),section(u,D/2+t,h),section(u,D/2,h)];
+      }),'main');
+    }
+    if(cart)for(const side of [-1,1])for(const end of [-1,1])g.ball('Caster_'+side+'_'+end,side*w*.45,end*d*.37,25,25,'support');
+    if(bench){
+      const levels=id==='step-bookshelf-seating'?3:1;
+      for(let i=0;i<levels;i++){
+        const depth=d*(1.4-.32*i),z=base*i/levels;
+        block('Seating_step_'+i,0,-D*.45-depth/2,z,w,depth,base/levels,'main');
+      }
+      pad('Seat_cushion',0,-d*.64,base,w*.75,d*.46,55,'accent');
+    }
+  }
+  function desk(){
+    const power=(x,y,i)=>block('Cable_module_'+i,x,y,h,w*.10,Math.min(60,d*.08),5,'support');
+    if(id==='triangular-link-table'){
+      const span=Math.min(w*.49,d*.89),D=span*.42;
+      g.poly('Centre_connector',Array.from({length:3},(_,i)=>[D*.61*Math.sin(2*pi*i/3),D*.61*Math.cos(2*pi*i/3)]),h-t,t,'accent');
+      for(let i=0;i<3;i++){
+        const before=g.out.length, a=2*pi*i/3+pi/3, y=D*.30+span/2;
+        block('Worktop_'+i,0,y,h-t,D,span,t);
+        sled('Outer_frame_'+i,0,y+span*.38,0,D*.95,60,h-t);
+        for(const o of g.out.slice(before))o.v=o.v.map(([x,y,z])=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),z]);
+      }return;
+    }
+    if(id==='hexagon-team-table'){
+      const corners=Array.from({length:6},(_,i)=>[w*.5*Math.cos(pi*i/3),d*.5*Math.sin(pi*i/3)]);
+      g.poly('Hexagonal_top',corners,h-t,t);
+      const feet=corners.map(([x,y])=>[x*.82,y*.82,18]);
+      feet.forEach((a,i)=>{beam('Foot_rail_'+i,a,feet[(i+1)%6],18);beam('Leg_'+i,a,[a[0],a[1],h-t],20);});
+      power(0,0,0);return;
+    }
+    block('Worktop',0,0,h-t,w,d,t);
+    if(id==='mobile-flip-top-table'){
+      const angle=p.angle*pi/180;
+      g.out[0].v=g.out[0].v.map(([x,y,z])=>[x,y*Math.cos(angle)-(z-h+t)*Math.sin(angle),h-t+y*Math.sin(angle)+(z-h+t)*Math.cos(angle)]);
+      beam('Pivot_axle',[-w*.39,0,h-t],[w*.39,0,h-t],20);
+    }
+    if(id==='mobile-flip-top-table'||id==='height-adjustable-study-table'){
+      for(const side of [-1,1]){
+        const x=w*.39*side, mobile=id==='mobile-flip-top-table',foot=mobile?48:0;
+        block('Foot_'+side,x,0,foot,55,d*.81,34,'support');
+        block('Column_'+side,x,0,foot+34,55,70,h*.55-foot-34,'support');
+        block('Telescoping_post_'+side,x,0,h*.55,44,56,h*.45-t,'support');
+        if(mobile)for(const end of [-1,1])g.ball('Caster_'+side+'_'+end,x,end*d*.36,24,24,'support');
+      }return;
+    }
+    if(id==='media-review-table'){
+      for(const side of [-1,1])block('Panel_leg_'+side,w*.4*side,0,0,75,d*.80,h-t,'support');
+    }else sled('Desk_frame',0,0,0,w*.93,d*.87,h-t);
+    if(id==='double-study-desk')sled('Centre_frame',0,0,0,46,d*.87,h-t);
+    if(['single-study-desk','double-study-desk','media-review-table','power-integrated-desk'].includes(id))
+      block('Modesty_panel',0,d*.30,h*.30,w*.82,t,h*.70-t,'main');
+    if(id==='cluster-study-table')pad('Power_spine',0,0,h,w*.74,d*.13,h*.18,'accent');
+    if(!id.includes('single')&&!id.includes('double'))for(const side of [-1,1])power(side*w*.23,-d*.12,side);
+  }
+  function team(){
+    const booth=['discussion-booth-set','mobile-collaboration-pod','screened-meeting-sofa'].includes(id);
+    if(booth){
+      const roof=id!=='screened-meeting-sofa',H=h*(roof?1.9:1.15),seat=h*.43;
+      if(roof)shell('Meeting_enclosure',w,d,H,t,'round');
+      pad('Acoustic_back',0,d*.43,0,w*.94,d*.09,H*.93);
+      for(const side of [-1,1]){
+        const x=w*.34*side;
+        pad('Bench_base_'+side,x,0,0,w*.23,d*.85,seat*.79,'accent');
+        pad('Bench_cushion_'+side,x,0,seat*.79,w*.24,d*.85,seat*.21);
+        pad('Side_backrest_'+side,w*.44*side,0,seat,w*.09,d*.85,H*.42);
+        if(id==='mobile-collaboration-pod')for(const end of [-1,1])g.ball('Caster_'+side+'_'+end,x,end*d*.43,35,35,'support');
+      }
+      pad('Meeting_table',0,0,h*.72,w*.32,d*.51,t,'accent');sled('Table_frame',0,0,0,w*.22,d*.32,h*.72);
+      if(roof)block('Ceiling_light',0,0,H-t-10,w*.42,30,10,'main');
+      return;
+    }
+    if(id==='semicircular-team-bench'){
+      const seats=n;
+      for(let i=0;i<seats;i++){
+        const span=pi/seats;
+        const stations=(r1,r2,z,Z)=>Array.from({length:11},(_,j)=>{
+          const a=(i+j/10)*span,x=Math.cos(a)*w/2,y=Math.sin(a)*d;
+          return [[x*r1,y*r1,z],[x*r2,y*r2,z],[x*r2,y*r2,Z],[x*r1,y*r1,Z]];
+        });
+        sweep('Curved_desk_'+i,stations(.58,.96,h*.72,h*.72+t));
+        sweep('Privacy_screen_'+i,stations(.96,1,0,h*1.25),'accent');
+        const a=(i+.5)*span,x=w*.22*Math.cos(a),y=d*.43*Math.sin(a);
+        pad('Task_chair_'+i,x,y,h*.42,w*.15,d*.22,h*.07);
+        beam('Chair_column_'+i,[x,y,0],[x,y,h*.42],25);
+      }return;
+    }
+    if(id==='peer-learning-bench-system'){
+      for(let i=0;i<3;i++)block('Terrace_'+i,0,i*d*.22-d*.22,0,w,d*.22,h*(i+1)*.28,'accent');
+      for(let i=0;i<n;i++)pad('Seat_pad_'+i,-w*.5+(i+.5)*w/n,d*.22,h*.84,w/n*.94,d*.21,45);
+      block('Work_ledge',0,-d*.41,h*.47,w*.86,d*.20,t);
+      sled('Ledge_frame',0,-d*.41,0,w*.85,d*.16,h*.47);return;
+    }
+    if(id==='u-shape-workshop-table'){
+      block('Rear_counter',0,d*.34,h-t,w,d*.30,t);
+      for(const side of [-1,1]){
+        block('Return_'+side,side*w*.38,-d*.15,h-t,w*.24,d*.68,t);
+        block('End_panel_'+side,side*w*.38,-d*.46,0,w*.24,t,h-t,'support');
+      }
+      for(let i=0;i<=n;i++)block('Shelf_divider_'+i,(i/n-.5)*w*.92,d*.34,0,t,d*.28,h-t,'accent');
+      block('Rear_shelf',0,d*.34,h*.45,w*.95,d*.28,t);return;
+    }
+    const split=id==='split-team-table';
+    for(let i=0;i<(split?2:1);i++){
+      const W=split?w*.495:w,x=split?(i-.5)*w*.5:0;
+      pad('Worktop_'+i,x,0,h-t,W,d,t,id==='brainstorm-table-with-writable-top'?'accent':'main');
+    }
+    const legCount=split?3:2;
+    for(let i=0;i<legCount;i++)block('Panel_leg_'+i,(i/(legCount-1)-.5)*w*.87,0,0,t*1.35,d*.80,h-t,'support');
+    block('Stretcher',0,0,h*.39,w*.87,t,h*.61-t);
+    for(let i=0;i<n;i++){
+      const x=((i+.5)/n-.5)*w*.92;
+      if(split||id==='standing-huddle-table')pad('Desk_screen_'+i,x,d*.30,h,w*.91/n,t,h*.29,'accent');
+      block('Power_inlet_'+i,x,-d*.06,h,w*.05,40,4,'support');
+    }
+  }
+  function waveBench(){
+    const modules=p.count, sculpted=id==='sculptural-landmark-bench';
+    const ribCount=Math.max(5,Math.round(w/modules/29)), moduleWidth=w/modules;
+    function elevation(u,v){
+      const crest=sculpted?.18+.58*Math.exp(-((u-.55)**2)/.014)+.23*Math.exp(-((u-.21)**2)/.005)+.18*Math.exp(-((u-.92)**2)/.004):
+        .12+.88*(.5+.5*Math.sin(u*2*pi*(modules*.52)-.8))**1.5*(.40+.60*u);
+      return s+(h-s)*crest*(sculpted?Math.pow(v,1.72):.81+.19*v);
+    }
+    for(let m=0;m<modules;m++){
+      const left=-w/2+m*moduleWidth;
+      block('Recessed_plinth_'+m,left+moduleWidth/2,0,0,moduleWidth*.93,d*.76,s*.55,'support');
+      block('Underside_light_'+m,left+moduleWidth/2,-d*.33,s*.51,moduleWidth*.89,20,16,'accent');
+      for(let i=0;i<ribCount;i++){
+        const x=left+(i+.5)*moduleWidth/ribCount,breadth=moduleWidth/ribCount*.84;
+        const sections=[];
+        for(let j=0;j<=12;j++){
+          const v=j/12,y=(v-.5)*d*.96,top=elevation((x+w/2)/w,v);
+          sections.push([[x-breadth/2,y,s*.54],[x+breadth/2,y,s*.54],[x+breadth/2,y,top],[x-breadth/2,y,top]]);
+        }
+        sweep('Timber_rib_'+m+'_'+i,sections,'main');
+      }
+    }
+  }
+  function media(){
+    const podcast=id==='podcast-interview-furniture-set',gaming=id==='gaming-lounge-station',rotating=id==='rotating-display-seat';
+    function loungeChair(prefix,x,y,W,D,turn){
+      const first=g.out.length;
+      pad(prefix+'_cushion',0,0,s*.62,W,D,s*.38);
+      const stations=Array.from({length:27},(_,i)=>{
+        const a=-.3+(pi+.6)*i/26,c=Math.cos(a),b=Math.sin(a),top=s+(h-s)*(.13+.25*Math.max(0,b));
+        return [[W*.51*c,D*.53*b,s*.62],[W*.42*c,D*.43*b,s*.62],[W*.42*c,D*.43*b,top-15],[W*.51*c,D*.53*b,top]];
+      });sweep(prefix+'_upholstered_shell',stations);
+      pad(prefix+'_back',0,D*.25,s,W*.72,D*.22,(h-s)*.31);
+      beam(prefix+'_pivot',[0,0,40],[0,0,s*.62],24);
+      for(let i=0;i<4;i++){
+        const a=pi*i/2+pi/4;
+        beam(prefix+'_foot_'+i,[0,0,65],[W*.46*Math.cos(a),D*.45*Math.sin(a),24],16);
+      }
+      for(const o of g.out.slice(first))o.v=o.v.map(([X,Y,Z])=>[x+X*Math.cos(turn)-Y*Math.sin(turn),y+X*Math.sin(turn)+Y*Math.cos(turn),Z]);
+    }
+    if(rotating){
+      const R=Math.min(w*.49,d*.48);
+      ellipse('Rotating_dais',0,0,0,R,R,s*.17,'support');
+      const first=g.out.length;
+      const stations=Array.from({length:35},(_,i)=>{
+        const a=pi*i/34,x=R*.91*Math.cos(a),y=R*.86*Math.sin(a),Z=h*(.71+.29*Math.sin(a));
+        return [[x,y,s*.17],[x*.91,y*.91,s*.17],[x*.91,y*.91,Z],[x,y,Z]];
+      });
+      sweep('Curved_display_surround',stations,'accent');
+      for(let i=0;i<3;i++)block('Display_shelf_'+i,-R*.46,R*.38,s*.55+i*(h-s)*.35,R*.65,R*.30,22,'accent');
+      block('Display_screen',R*.25,R*.65,h*.56,R*.84,R*.06,h*.30,'support');
+      loungeChair('Swivel_chair',0,-R*.17,R*1.12,R*.85,0);
+      const angle=(p.angle-35)*pi/180;
+      for(const o of g.out.slice(first))o.v=o.v.map(([x,y,z])=>[x*Math.cos(angle)-y*Math.sin(angle),x*Math.sin(angle)+y*Math.cos(angle),z]);
+      for(const o of g.out)o.v=o.v.map(([x,y,z])=>[x*w/(2*R),y*d/(2*R),z]);
+    }else if(podcast){
+      const stations=Array.from({length:33},(_,i)=>{
+        const u=i/32,x=(u-.5)*w*.9,y=d*(.26+.19*Math.sin(u*pi));
+        return [[x,y,0],[x,y+35,0],[x,y+35,h*.82],[x,y,h*.82]];
+      });sweep('Acoustic_wall',stations,'accent');
+      for(let i=0;i<72;i++){
+        const u=i/71,x=(u-.5)*w*.9,y=d*(.26+.19*Math.sin(u*pi));
+        beam('Wood_flute_'+i,[x,y-9,0],[x,y-9,h*.82],10,'accent');
+      }
+      const R=Math.min(w*.33,d*.47);
+      g.ring('Overhead_ring',0,0,h-24,R,21,'support');g.ring('Ring_diffuser',0,0,h-38,R,10,'accent');
+      for(const side of [-1,1]){
+        g.path('Arch_support_'+side,[[side*w*.46,0,0],[side*w*.46,0,h*.85],[side*w*.43,0,h*.94],[side*R,0,h-24]],22,'support');
+        loungeChair('Interview_chair_'+(side+1),side*w*.26,-d*.13,w*.24,d*.56,side*-1.0);
+      }
+      ellipse('Studio_table',0,-d*.21,0,w*.10,d*.22,s*.91,'accent');
+      for(const side of [-1,1]){
+        const tip=[side*w*.18,-d*.13,s*1.62];
+        g.path('Mic_arm_'+side,[[side*w*.05,-d*.21,s*.91],[side*w*.06,-d*.21,s*1.64],[side*w*.13,-d*.15,s*1.85],tip],9,'support');
+        g.ball('Microphone_'+side,...tip,24,'support',38);
+      }
+    }else if(gaming){
+      shell('Gaming_canopy',w,d,h,45,'accent');
+      block('Media_backwall',0,d*.44,0,w*.95,60,h*.91,'support');
+      block('Twin_desk',0,d*.14,s*1.39,w*.92,d*.43,45,'accent');
+      for(const side of [-1,1]){
+        const x=side*w*.23;
+        block('Desk_support_'+side,x,d*.24,0,44,d*.24,s*1.39,'support');
+        block('Monitor_'+side,x,d*.36,s*1.64,w*.36,30,(h-s)*.48,'support');
+        block('Screen_glass_'+side,x,d*.36-19,s*1.64+12,w*.34,6,(h-s)*.44,'main');
+        block('Keyboard_'+side,x,d*.06,s*1.39+45,w*.17,d*.08,12,'support');
+        loungeChair('Gaming_chair_'+(side+1),x,-d*.29,w*.19,d*.30,pi);
+      }
+      block('Canopy_light',0,d*.10,h-53,w*.73,30,8,'main');
+    }
+  }
+  function featureSeat(){
+    const kinetic=id==='kinetic-seating-wall',charging=id==='charging-lounge-hub',island=id==='biomorphic-lounge-island',mediaChair=id==='interactive-media-chair';
+    if(mediaChair){
+      const W=Math.min(w,d*.82);
+      shell('Media_hood',W,d*.83,h,Math.min(65,W*.08),'round');
+      pad('Seat_base',0,0,0,W*.83,d*.69,s*.76,'accent');
+      pad('Padded_seat',0,0,s*.76,W*.84,d*.66,s*.24);
+      pad('Chair_back',0,d*.22,s,W*.76,d*.18,(h-s)*.52);
+      for(const side of [-1,1])pad('Armrest_'+side,side*W*.39,0,s,W*.13,d*.62,(h-s)*.24,'accent');
+      block('Monitor',0,-d*.35,h*.62,W*.63,35,h*.22,'support');
+      beam('Display_mount',[0,-d*.35,h-40],[0,-d*.35,h*.84],18);
+      return;
+    }
+    if(island){
+      function outline(u){return d*(.16*Math.sin(2*pi*u)-.03);}
+      const sections=(D,Z,H)=>Array.from({length:43},(_,i)=>{
+        const u=i/42,x=(u-.5)*w,y=outline(u),wide=D*(.82+.18*Math.sin(pi*u));
+        return [[x,y-wide,Z],[x,y+wide,Z],[x,y+wide,Z+H],[x,y-wide,Z+H]];
+      });
+      sweep('Curved_plinth',sections(d*.30,0,s*.76),'accent');
+      sweep('Upholstered_seat',sections(d*.34,s*.76,s*.24));
+      for(const side of [-1,1]){
+        pad('Raised_back_'+side,side*w*.28,d*.12,s,w*.22,d*.25,(h-s)*.23);
+        ellipse('Side_table_'+side,side*w*.42,-d*.24,s*1.35,w*.06,d*.12,20,'accent');
+        beam('Side_table_leg_'+side,[side*w*.42,-d*.24,0],[side*w*.42,-d*.24,s*1.35],15);
+      }
+      ellipse('Planter',0,d*.20,s,w*.13,d*.24,s*.34,'accent');
+      beam('Tree_trunk',[0,d*.20,s*1.34],[0,d*.20,h*.86],20,'accent');
+      for(let i=0;i<22;i++){
+        const a=i*2.4,r=w*.12*Math.sqrt((i+.5)/22),X=r*Math.cos(a),Y=d*.20+r*Math.sin(a),Z=h*.86+h*.06*Math.cos(i);
+        beam('Tree_branch_'+i,[0,d*.20,h*.73],[X,Y,Z],6,'accent');
+        g.ball('Foliage_'+i,X,Y,Z,Math.min(w*.044,d*.10),'main',h*.065);
+      }return;
+    }
+    const modules=p.count||5,cell=w/modules;
+    if(kinetic)block('Timber_backpanel',0,d*.30,0,w,d*.14,h,'accent');
+    else block('Bench_plinth',0,0,0,w*.97,d*.74,s*.78,'accent');
+    for(let i=0;i<modules;i++){
+      const x=-w/2+(i+.5)*cell;
+      if(kinetic){
+        const angle=p.angle*pi/180,hinge=d*.18;
+        const before=g.out.length;
+        pad('Folding_seat_'+i,x,hinge-d*.32,s-65,cell*.88,d*.64,65);
+        g.out[before].v=g.out[before].v.map(([X,Y,Z])=>[X,hinge+(Y-hinge)*Math.cos(angle)+(Z-s)*Math.sin(angle),s-(Y-hinge)*Math.sin(angle)+(Z-s)*Math.cos(angle)]);
+        beam('Hinge_'+i,[x-cell*.40,hinge,s],[x+cell*.40,hinge,s],20);
+      }else pad('Seat_'+i,x,-d*.04,s*.78,cell*.98,d*.75,s*.22,charging?'main':'accent');
+      if(kinetic||charging)pad('Back_cushion_'+i,x,d*.19,s,cell*.86,d*.16,(h-s)*.50);
+      if(charging && i<modules-1)block('Charging_divider_'+i,x+cell*.49,-d*.06,s,48,d*.63,75,'accent');
+      for(let j=0;j<12;j++){
+        const X=x+cell*((j+.5)/12-.5);
+        if(kinetic||!charging)beam('Timber_flute_'+i+'_'+j,[X,kinetic?d*.21:-d*.38,0],[X,kinetic?d*.21:-d*.38,kinetic?h:s*.77],Math.min(cell/32,12),'accent');
+      }
+    }
+    if(!kinetic){
+      const W=w*.97,R=Math.min(w*.08,h*.17),Y=d*.29;
+      const path=[[-W/2,Y,s],[-W/2,Y,h-R]];
+      for(let i=1;i<=9;i++){const a=pi-pi*i/18;path.push([-W/2+R+R*Math.cos(a),Y,h-R+R*Math.sin(a)]);}
+      for(let i=0;i<=9;i++){const a=pi/2-pi*i/18;path.push([W/2-R+R*Math.cos(a),Y,h-R+R*Math.sin(a)]);}
+      path.push([W/2,Y,s]);
+      g.path('Canopy_frame',path,32,'accent');g.path('Canopy_diffuser',path.map(([x,y,z])=>[x,y-18,z-12]),12,'main');
+      if(!charging)for(let i=1;i<modules;i++){
+        const x=(i/modules-.5)*W;
+        beam('Suspension_rod_'+i,[x,Y,s],[x,Y,h-12],8,'support');
+      }
+      if(charging){
+        block('Planter_trough',0,d*.32,s*.97,w*.95,d*.20,s*.35+(h-s)*.36,'accent');
+        for(let i=0;i<modules*6;i++)g.ball('Plant_'+i,(i+.5)/(modules*6)*w*.92-w*.46,d*.32,s*1.32+(h-s)*.36,Math.min(65,cell*.16),'main',75);
+      }
+    }
+  }
+  if(['charging-lounge-hub','biomorphic-lounge-island','interactive-media-chair','kinetic-seating-wall','lighted-feature-bench'].includes(id))featureSeat();
+  else if(['sculptural-landmark-bench','parametric-wave-bench'].includes(id))waveBench();
+  else if(['podcast-interview-furniture-set','gaming-lounge-station','rotating-display-seat'].includes(id))media();
+  else ({chair,lounge,nook,desk,shelving,team})[familyType]();
+}
+if(typeof module!=='undefined')module.exports=buildReferenceFurniture;

@@ -51,12 +51,44 @@
     return parts.filter(part=>part.f.length);
   }
 
+  function triangulateFace(vertices) {
+    const fan = () => vertices.slice(2).map((v,i)=>[vertices[0], vertices[i+1], v]);
+    if(vertices.length<=3)return fan();
+    // Project onto the dominant plane. Concave profiles (arches, shelves and
+    // folded timber) need interior diagonals to preserve their open spaces.
+    const normal=[0,0,0];
+    vertices.forEach((a,i)=>{
+      const b=vertices[(i+1)%vertices.length];
+      for(let k=0;k<3;k++)normal[k]+=(a[(k+1)%3]-b[(k+1)%3])*(a[(k+2)%3]+b[(k+2)%3]);
+    });
+    const axis=normal.map(Math.abs).indexOf(Math.max(...normal.map(Math.abs)));
+    const turn=(a,b,c)=>Math.sign(normal[axis])*((b[(axis+1)%3]-a[(axis+1)%3])*(c[(axis+2)%3]-a[(axis+2)%3])-(b[(axis+2)%3]-a[(axis+2)%3])*(c[(axis+1)%3]-a[(axis+1)%3]));
+    if(vertices.every((v,i)=>turn(vertices[(i+vertices.length-1)%vertices.length],v,vertices[(i+1)%vertices.length])>=-1e-8))return fan();
+    const ring=[...vertices], result=[];
+    while(ring.length>3){
+      const ear=ring.findIndex((b,i)=>{
+        const a=ring[(i+ring.length-1)%ring.length], c=ring[(i+1)%ring.length];
+        if(turn(a,b,c)<=1e-8)return false;
+        return !ring.some(v=>v!==a&&v!==b&&v!==c&&turn(a,b,v)>=-1e-8&&turn(b,c,v)>=-1e-8&&turn(c,a,v)>=-1e-8);
+      });
+      if(ear<0){
+        const flat=ring.findIndex((b,i)=>Math.abs(turn(ring[(i+ring.length-1)%ring.length],b,ring[(i+1)%ring.length]))<=1e-8);
+        if(flat<0)return fan();
+        ring.splice(flat,1);
+      }else{
+        result.push([ring[(ear+ring.length-1)%ring.length],ring[ear],ring[(ear+1)%ring.length]]);
+        ring.splice(ear,1);
+      }
+    }
+    result.push(ring);
+    return result;
+  }
   function triangles(parts) {
     const result = [];
     for (const part of parts) for (const face of part.f) {
-      for (let i = 1; i < face.length - 1; i++) {
-        const tri = [face[0], face[i], face[i + 1]].map(index => part.v[index]);
-        if (tri.some(v => !v || v.length < 3 || v.some(n => !Number.isFinite(n)))) throw Error('Invalid mesh coordinates');
+      const vertices=face.map(index=>part.v[index]);
+      if(vertices.some(v=>!v||v.length<3||v.some(n=>!Number.isFinite(n))))throw Error('Invalid mesh coordinates');
+      for (const tri of triangulateFace(vertices)) {
         result.push({ name: part.name || 'part', mat: part.mat || 'main', v: tri });
       }
     }
