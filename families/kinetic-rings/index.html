@@ -34,5 +34,29 @@ function panel(name,x,y,w,h,z,t,fn,mat="main",nx=10,ny=8){let v=[],f=[],s=(nx+1)
 function rail(w,h){box("Backing", -w/2,-h/2,0,w,h,18,"support")}
 function hang(name,x,y,z){beam(name,[x,y,0],[x,y,z],5,"support",8)}
 return {out,pi,ta,sin,cos,add,sweep,poly,box,ellipse,beam,path,ring,ball,panel,rail,hang};
-})();((p,g)=>{let r=p.radius,z=r*1.15;for(let i=0;i<p.count;i++){let s=r*(.35+.65*i/(p.count-1)),a=p.angle*Math.PI/180*i;let pts=Array.from({length:64},(_,j)=>{let b=g.ta*j/64;return[s*Math.cos(b),s*Math.sin(b)*Math.cos(a),z+s*Math.sin(b)*Math.sin(a)]});g.path("Ring_"+i,pts,p.thick*.25,i%2?"accent":"main",true)}g.beam("Axle",[-r,0,z],[r,0,z],15);for(let x of [-r,r])g.beam("Post_"+x,[x,0,0],[x,0,z],25);g.box("Base",-r*1.15,-r*.3,0,r*2.3,r*.6,45,"support")})(p,g);for(const o of g.out)o.v=o.v.map(([x,y,z])=>mount==="Wall"?[x,-z,y]:mount==="Ceiling"?[x,-y,-z]:[x,y,z]);return g.out;});</script></html>
+})();((p,g)=>{
+  const r=p.radius,z=r+95,t=p.thick*.25;
+  for(let i=0;i<p.count;i++){
+    const s=r*(1-.65*i/(p.count-1)),a=i*p.angle*Math.PI/180;
+    const stations=Array.from({length:80},(_,j)=>{
+      const b=j*g.ta/80;
+      // Orient each tube section radially; the section frame stays continuous around the hoop.
+      return Array.from({length:12},(_,k)=>{
+        const c=k*g.ta/12,rad=s+t*Math.cos(c),v=rad*Math.sin(b),q=t*Math.sin(c);
+        return [rad*Math.cos(b),v*Math.sin(a)+q*Math.cos(a),z+v*Math.cos(a)-q*Math.sin(a)];
+      });
+    });
+    g.sweep('Ring_'+i,stations,i%2?'accent':'main',true);
+    for(const sign of [-1,1])g.beam('Hub_'+i+'_'+sign,[sign*s-12,0,z],[sign*s+12,0,z],t+4,'support');
+  }
+  const X=r+t+34;
+  g.box('Base',-X-38,-r*.26,0,2*X+76,r*.52,48,'support');
+  g.beam('Axle',[-X-12,0,z],[X+12,0,z],8,'support');
+  for(const side of [-1,1]){
+    const x=X*side;
+    g.box('Foot_plate_'+side,x-26,-45,48,52,90,8,'support');
+    g.box('Post_'+side,x-14,-18,56,28,36,z-56,'support');
+    g.beam('Pillow_bearing_'+side,[x-15,0,z],[x+15,0,z],20,'support');
+  }
+})(p,g);for(const o of g.out)o.v=o.v.map(([x,y,z])=>mount==="Wall"?[x,-z,y]:mount==="Ceiling"?[x,-y,-z]:[x,y,z]);return g.out;});</script></html>
 <script src="../../assets/export-formats.js"></script>

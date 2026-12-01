@@ -15,7 +15,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
     box(name,x-width/2,y-depth/2,z,width,depth,height,material);
   }
   function pad(name,x,y,z,width,depth,height,material='main'){
-    const upholstered=/cushion|pillow|backrest|chair_back|chair_seat|tier_|seat_pad|raised_back/i.test(name);
+    const upholstered=/cushion|pillow|backrest|chair_back|chair_seat|folding_seat|tier_|seat_pad|raised_back/i.test(name);
     // A crowned top, rolled edge and a shallow welt share the same closed
     // surface so that switching a cushion off also removes its seam.
     const profile=upholstered?
@@ -110,8 +110,31 @@ function buildReferenceFurniture(id, p, g, familyType) {
     const backHeight=perch?H*.60:H*(hood?.55:1);
     const before=g.out.length;
     pad('Back_cushion',0,0,0,seatWidth*.95,backHeight,Math.min(d*.17,85));
-    g.out[before].v=g.out[before].v.map(([x,y,z])=>[x,d*.32+z+y*.10,s+y+backHeight/2]);
-    if(!wing&&!tub&&!hood)for(const side of [-1,1])
+    if(perch||lounge){
+      const a=p.angle*pi/180, rise=backHeight/Math.cos(a), bottom=s+8;
+      const backPoint=(x,v,q)=>[x,d*.29+v*Math.sin(a)+q*Math.cos(a),bottom+v*Math.cos(a)-q*Math.sin(a)];
+      g.out[before].v=g.out[before].v.map(([x,y,z])=>backPoint(x,(y/backHeight+.5)*rise,-z));
+      const railsZ=s-t-16;
+      for(const side of [-1,1]){
+        const x=side*w*.37;
+        block('Side_apron_'+side,x,0,railsZ-18,28,d*.72,34,'accent');
+        block('Seat_rail_'+side,0,side*d*.33,railsZ-18,w*.74,25,34,'accent');
+        const end=backPoint(side*w*.30,rise*.32,5);
+        beam('Back_stile_'+side,[side*w*.30,d*.29,railsZ],end,12,'support');
+        beam('Back_fastener_'+side,end,[end[0],end[1]+9,end[2]],7,'support');
+      }
+      if(lounge){
+        block('Front_stretcher',0,-d*.416,s*.32,w*.86,24,32,'accent');
+        for(const side of [-1,1])block('Side_stretcher_'+side,side*w*.43,0,s*.32,24,d*.85,32,'accent');
+        for(let j=0;j<6;j++)block('Seat_webbing_'+j,0,(j/5-.5)*d*.6,railsZ+13,w*.71,25,4,'support');
+      }else{
+        pad('Saddle_shell',0,-d*.055,s-t-12,seatWidth,d*.85,12,'accent');
+        block('Back_shell',0,0,0,seatWidth*.91,18,rise*.84,'accent');
+        const shellPart=g.out[g.out.length-1];
+        shellPart.v=shellPart.v.map(([X,Y,Z])=>backPoint(X,Z+rise*.04,Y+12));
+      }
+    }else g.out[before].v=g.out[before].v.map(([x,y,z])=>[x,d*.32+z+y*.10,s+y+backHeight/2]);
+    if(!wing&&!tub&&!hood&&!perch&&!lounge)for(const side of [-1,1])
       beam('Back_support_'+side,[side*w*.29,d*.25,s-t],[side*w*.29,d*.38,s+backHeight*.28],15,'support');
     if(hood){
       shell('Acoustic_hood',w,d,s+H+75,Math.min(35,w*.05),'round');
@@ -119,7 +142,8 @@ function buildReferenceFurniture(id, p, g, familyType) {
     }
     if(lounge)for(const a of [-1,1]){
       beam('Armrest_'+a,[a*w*.47,-d*.42,s+H*.31],[a*w*.47,d*.37,s+H*.4],20,'accent');
-      beam('Front_post_'+a,[a*w*.455,-d*.41,45],[a*w*.47,-d*.42,s+H*.31],18,'accent');
+      beam('Front_post_'+a,[a*w*.37,-d*.34,s-t],[a*w*.47,-d*.42,s+H*.31],18,'accent');
+      beam('Rear_post_'+a,[a*w*.37,d*.34,s-t],[a*w*.47,d*.37,s+H*.4],18,'accent');
     }
     if(tablet){
       beam('Writing_arm',[-w*.43,-d*.20,s-t],[-w*.43,-d*.20,s+H*.42],14);
@@ -248,15 +272,87 @@ function buildReferenceFurniture(id, p, g, familyType) {
       }else band('Backrest',i,depth*.18,depth*.49,s,s+h,'main');
     }
   }
+  // The side elevation defines the panels and fittings. The back of the
+  // tapered case stays plumb and each horizontal shelf meets both end panels.
+  function displayShelves(){
+    const tapered=id==='angled-feature-bookcase', magazines=id==='magazine-display-rack';
+    const a=p.angle*pi/180, rear=d/2,base=55, inner=w-2*t;
+    const front=z=>rear-d-(h-z)*Math.tan(a);
+    const finish='support';
+    function sidePlate(name,x,thickness,outline,mat){
+      sweep(name,[x,x+thickness].map(X=>outline.map(([y,z])=>[X,y,z])),mat);
+    }
+    for(const side of [-1,1]){
+      const x=side*(w/2-t/2),Y=tapered?front(base):-d/2;
+      for(const y of [Y+t,rear-t]){
+        ellipse('Leveling_pad_'+side+'_'+Math.sign(y),x,y,0,t*.64,t*.64,7,finish);
+        beam('Leveling_stem_'+side+'_'+Math.sign(y),[x,y,7],[x,y,base],5,finish);
+      }
+      if(tapered){
+        sidePlate('Tapered_end_'+side,x-t/2,t,[[Y,base],[rear,base],[rear,h],[front(h),h]],finish);
+      }else if(!magazines){
+        for(const end of [-1,1])block('End_post_'+side+'_'+end,x,end*(d-t)/2,base,t,t,h-base,finish);
+        for(const level of [base,h-t])block('End_rail_'+side+'_'+level,x,0,level,t,d-2*t,t,finish);
+      }else{
+        const R=Math.min(d*.12,44),F=-d/2+t/2,B=d/2-t/2,H=h-t/2;
+        const loop=[[x,F,base],[x,F,H-R]];
+        for(let j=1;j<=8;j++){let q=pi*j/16;loop.push([x,F+R*(1-Math.cos(q)),H-R+R*Math.sin(q)]);}
+        for(let j=0;j<=8;j++){let q=pi*j/16;loop.push([x,B-R+R*Math.sin(q),H-R+R*Math.cos(q)]);}
+        loop.push([x,B,base],[x,F,base]);
+        for(let j=0;j<loop.length-1;j++)beam('End_frame_'+side+'_'+j,loop[j],loop[j+1],t*.49,finish);
+        if(magazines)sidePlate('Timber_infill_'+side,x-t*.24,t*.48,[[F+t,base+18],[B-t,base+18],[B-t,H-R],[F+t,H-R*2]],'main');
+      }
+    }
+    if(tapered){
+      block('Back_panel',0,rear-t/2,base,inner,t,h-base,'main');
+      block('Recessed_plinth',0,(rear+front(base))/2,12,inner-12,rear-front(base)-20,base-12,finish);
+      for(let i=0;i<=n;i++){
+        const z=base+(h-base-t)*i/n,F=front(z+t),B=rear-t;
+        block('Book_shelf_'+i,0,(B+F)/2,z,inner,B-F,t,'main');
+        for(const side of [-1,1])for(const [end,y] of [F+(B-F)*.16,B-(B-F)*.18].entries()){
+          const x=side*(inner/2-7);
+          block('Shelf_cleat_'+i+'_'+side+'_'+end,x,y,z-13,14,29,13,finish);
+          beam('End_fastener_'+i+'_'+side+'_'+end,[side*w/2,y,z-7],[side*(w/2+2),y,z-7],4,finish);
+        }
+      }return;
+    }
+    const step=(h-base-2*t)/n;
+    if(!magazines){
+      block('Top_cap',0,0,h-t,inner,d,t,'main');
+      block('Base_shelf',0,0,base,inner,d,t,'main');
+    }
+    for(let i=0;i<n;i++){
+      const z=base+i*step+(magazines?8:t), F=-d*.39;
+      // Angle is from horizontal: v runs up the inclined display board,
+      // q measures true thickness normal to its face.
+      const lip=Math.min(step*.22,55);
+      const length=Math.min(d*.85/Math.cos(a),(step-12-(lip+t*.64)*Math.cos(a))/Math.sin(a));
+      const point=(v,q)=>[F+v*Math.cos(a)-q*Math.sin(a),z+v*Math.sin(a)+q*Math.cos(a)];
+      const outline=[point(0,0),point(length,0),point(length,t*.64),point(0,t*.64)];
+      sidePlate('Display_tray_'+i,-inner/2,inner,outline,'main');
+      sidePlate('Retaining_lip_'+i,-inner/2,inner,[point(0,0),point(t*.52,0),point(t*.52,lip),point(0,lip)],magazines?finish:'accent');
+      const back=point(length,0);
+      for(const side of [-1,1]){
+        const x=side*inner/2-(side>0?t*.6:0);
+        sidePlate('Tray_cheek_'+i+'_'+side,x,t*.6,[point(0,t*.64),point(length,t*.64),point(length,lip+t*.64)],magazines?finish:'accent');
+        const X=side*(inner/2-8);
+        beam('Frame_bracket_'+i+'_'+side,[side*(w-t)/2,rear-t/2,back[1]-12],[X,back[0],back[1]],9,finish);
+        beam('Front_bracket_'+i+'_'+side,[side*(w-t)/2,-rear+t/2,z],[X,F,z],8,finish);
+      }
+      block('Tray_crossrail_'+i,0,back[0],back[1]-14,inner,16,14,finish);
+    }
+  }
+
   function shelving(){
+    if(["angled-feature-bookcase","magazine-display-rack","freestanding-book-display-shelf"].includes(id))return displayShelves();
     const bench=id==='integrated-shelf-bench'||id==='step-bookshelf-seating';
     const tower=id==='feature-book-tower', display=id==='new-arrivals-display-table',cart=id==='mobile-book-cart';
-    const angled=id==='angled-feature-bookcase'||id==='magazine-display-rack',curved=id==='curved-library-shelf';
+    const curved=id==='curved-library-shelf';
     const open=id==='double-faced-bookstack'||cart||display||tower;
     const base=bench?h*.29:display||tower?h*.22:cart?55:50;
     const D=bench?d*.60:d;
     function section(u,Y,z){
-      return [(u-.5)*w,Y+(curved?d*.60*(1-(2*u-1)**2):0)+(angled?z*.14:0),z];
+      return [(u-.5)*w,Y+(curved?d*.60*(1-(2*u-1)**2):0),z];
     }
     function shelf(name,z,height,depth,mat){
       sweep(name,Array.from({length:curved?19:2},(_,i)=>{
@@ -268,9 +364,6 @@ function buildReferenceFurniture(id, p, g, familyType) {
     for(let i=0;i<n;i++){
       const z=base+(h-base-t)*i/Math.max(1,n-1);
       shelf('Shelf_'+i,z,t,D,'main');
-      if(!open&&!bench&&!curved&&id!=='angled-feature-bookcase'){
-        shelf('Display_lip_'+i,z+t,t*1.4,D*.99,'accent');
-      }
     }
     if(tower)block('Central_column',0,0,base,w*.27,D*.45,h-base-t,'support');
     else for(const side of [-1,1]){
@@ -315,19 +408,42 @@ function buildReferenceFurniture(id, p, g, familyType) {
       feet.forEach((a,i)=>{beam('Foot_rail_'+i,a,feet[(i+1)%6],18);beam('Leg_'+i,a,[a[0],a[1],h-t],20);});
       power(0,0,0);return;
     }
-    block('Worktop',0,0,h-t,w,d,t);
     if(id==='mobile-flip-top-table'){
-      const angle=p.angle*pi/180;
-      g.out[0].v=g.out[0].v.map(([x,y,z])=>[x,y*Math.cos(angle)-(z-h+t)*Math.sin(angle),h-t+y*Math.sin(angle)+(z-h+t)*Math.cos(angle)]);
-      beam('Pivot_axle',[-w*.39,0,h-t],[w*.39,0,h-t],20);
-    }
-    if(id==='mobile-flip-top-table'||id==='height-adjustable-study-table'){
+      const a=p.angle*pi/180,pin=h-t-36;
+      // Offset the pin toward the downward-travelling edge on deep tops
+      // so even a low table can fold without passing through the floor.
+      const axisY=-Math.max(0,d/2-(pin-80)),before=g.out.length;
+      block('Worktop',0,0,h-t,w,d,t);
       for(const side of [-1,1]){
-        const x=w*.39*side, mobile=id==='mobile-flip-top-table',foot=mobile?48:0;
-        block('Foot_'+side,x,0,foot,55,d*.81,34,'support');
-        block('Column_'+side,x,0,foot+34,55,70,h*.55-foot-34,'support');
+        const x=side*w*.38;
+        block('Mounting_plate_'+side,x,axisY,h-t-7,72,100,7,'support');
+        for(const offset of [-22,22]){
+          const X=x+offset;
+          block('Hinge_ear_'+side+'_'+offset,X,axisY,pin,8,32,30,'support');
+          beam('Hinge_boss_'+side+'_'+offset,[X-4,axisY,pin],[X+4,axisY,pin],16);
+        }
+      }
+      for(const part of g.out.slice(before))part.v=part.v.map(([x,y,z])=>[x,axisY+(y-axisY)*Math.cos(a)-(z-pin)*Math.sin(a),pin+(y-axisY)*Math.sin(a)+(z-pin)*Math.cos(a)]);
+      block('Modesty_panel',0,axisY,pin*.44,w*.73,18,pin*.24,'support');
+      block('Frame_transom',0,axisY,pin*.71,w*.76,42,36,'support');
+      for(const side of [-1,1]){
+        const x=w*.38*side;
+        block('Wheel_rail_'+side,x,0,48,46,d*.80,30,'support');
+        block('Column_'+side,x,axisY,78,32,38,pin-78,'support');
+        beam('Pivot_axle_'+side,[x-34,axisY,pin],[x+34,axisY,pin],9);
+        const X=x+side*32;
+        beam('Lock_lever_'+side,[X,axisY,pin],[X,axisY-34,pin-19],5);
+        g.ball('Lock_knob_'+side,X,axisY-34,pin-19,9,'support');
+        for(const end of [-1,1])caster('Caster_'+side+'_'+end,x,end*d*.36,24);
+      }return;
+    }
+    block('Worktop',0,0,h-t,w,d,t);
+    if(id==='height-adjustable-study-table'){
+      for(const side of [-1,1]){
+        const x=w*.39*side;
+        block('Foot_'+side,x,0,0,55,d*.81,34,'support');
+        block('Column_'+side,x,0,34,55,70,h*.55-34,'support');
         block('Telescoping_post_'+side,x,0,h*.55,44,56,h*.45-t,'support');
-        if(mobile)for(const end of [-1,1])caster('Caster_'+side+'_'+end,x,end*d*.36,24);
       }return;
     }
     if(id==='media-review-table'){
@@ -411,13 +527,15 @@ function buildReferenceFurniture(id, p, g, familyType) {
     for(let m=0;m<modules;m++){
       const left=-w/2+m*moduleWidth;
       block('Recessed_plinth_'+m,left+moduleWidth/2,0,0,moduleWidth*.93,d*.76,s*.55,'support');
-      block('Underside_light_'+m,left+moduleWidth/2,-d*.33,s*.51,moduleWidth*.89,20,16,'accent');
+      block('Underside_light_'+m,left+moduleWidth/2,-d*.384,s*.49,moduleWidth*.89,9,16,'diffuser');
+      for(const side of [-1,1])block('Subframe_rail_'+m+'_'+side,left+moduleWidth/2,side*d*.33,s*.52,moduleWidth*.97,32,25,'support');
       for(let i=0;i<ribCount;i++){
         const x=left+(i+.5)*moduleWidth/ribCount,breadth=moduleWidth/ribCount*.84;
         const sections=[];
         for(let j=0;j<=12;j++){
           const v=j/12,y=(v-.5)*d*.96,top=elevation((x+w/2)/w,v);
-          sections.push([[x-breadth/2,y,s*.54],[x+breadth/2,y,s*.54],[x+breadth/2,y,top],[x-breadth/2,y,top]]);
+          const L=x-breadth/2,R=x+breadth/2,r=Math.min(3,breadth*.12);
+          sections.push([[L,y,s*.54],[R,y,s*.54],[R,y,top-r],[R-r,y,top],[L+r,y,top],[L,y,top-r]]);
         }
         sweep('Timber_rib_'+m+'_'+i,sections,'main');
       }
@@ -432,29 +550,50 @@ function buildReferenceFurniture(id, p, g, familyType) {
         const a=-.3+(pi+.6)*i/26,c=Math.cos(a),b=Math.sin(a),top=s+(h-s)*(.13+.25*Math.max(0,b));
         return [[W*.51*c,D*.53*b,s*.62],[W*.42*c,D*.43*b,s*.62],[W*.42*c,D*.43*b,top-15],[W*.51*c,D*.53*b,top]];
       });sweep(prefix+'_upholstered_shell',stations);
-      pad(prefix+'_back',0,D*.25,s,W*.72,D*.22,(h-s)*.31);
-      beam(prefix+'_pivot',[0,0,40],[0,0,s*.62],24);
-      for(let i=0;i<4;i++){
-        const a=pi*i/2+pi/4;
-        beam(prefix+'_foot_'+i,[0,0,65],[W*.46*Math.cos(a),D*.45*Math.sin(a),24],16);
+      pad(prefix+'_back',0,D*.25,s,W*.72,D*.22,(h-s)*(gaming?.51:.31));
+      if(gaming){
+        pad(prefix+'_headrest',0,D*.27,s+(h-s)*.43,W*.49,D*.22,(h-s)*.15);
+        for(const side of [-1,1]){
+          beam(prefix+'_arm_post_'+side,[side*W*.44,0,s*.68],[side*W*.44,0,s*1.18],10);
+          pad(prefix+'_arm_pad_'+side,side*W*.44,-D*.06,s*1.18,W*.10,D*.43,15,'support');
+        }
+      }
+      const floor=rotating?s*.17:0;
+      beam(prefix+'_pivot',[0,0,floor+40],[0,0,s*.62],24);
+      const feet=gaming?5:4;
+      for(let i=0;i<feet;i++){
+        const a=pi*2*i/feet+pi/4,X=W*.46*Math.cos(a),Y=D*.45*Math.sin(a);
+        beam(prefix+'_foot_'+i,[0,0,floor+65],[X,Y,floor+(gaming?36:14)],14);
+        if(gaming)caster(prefix+'_caster_'+i,X,Y,18);
       }
       for(const o of g.out.slice(first))o.v=o.v.map(([X,Y,Z])=>[x+X*Math.cos(turn)-Y*Math.sin(turn),y+X*Math.sin(turn)+Y*Math.cos(turn),Z]);
     }
     if(rotating){
       const R=Math.min(w*.49,d*.48);
       ellipse('Rotating_dais',0,0,0,R,R,s*.17,'support');
-      const first=g.out.length;
+      g.ring('Dais_diffuser',0,0,12,R-4,5,'diffuser');
       const stations=Array.from({length:35},(_,i)=>{
-        const a=pi*i/34,x=R*.91*Math.cos(a),y=R*.86*Math.sin(a),Z=h*(.71+.29*Math.sin(a));
+        const a=pi*i/34,x=R*.91*Math.cos(a),y=R*.86*Math.sin(a),Z=s*.25+(h-s*.25)*Math.cos(a/2);
         return [[x,y,s*.17],[x*.91,y*.91,s*.17],[x*.91,y*.91,Z],[x,y,Z]];
       });
       sweep('Curved_display_surround',stations,'accent');
-      for(let i=0;i<3;i++)block('Display_shelf_'+i,-R*.46,R*.38,s*.55+i*(h-s)*.35,R*.65,R*.30,22,'accent');
+      g.path('Surround_diffuser',stations.map(section=>{const [X,Y,Z]=section[2];return [X*.992,Y*.992,Z-13]}),5,'diffuser');
+      for(let i=0;i<3;i++){
+        const z=s*.48+i*(h-s)*.23;
+        block('Display_shelf_'+i,-R*.40,R*.54,z,R*.53,R*.33,22,'accent');
+        for(const side of [-1,1]){
+          const X=R*(-.40+side*.17),back=R*.78*Math.sqrt(1-(X/(R*.83))**2);
+          beam('Shelf_stay_'+i+'_'+side,[X,back,z-25],[X,R*.57,z],7,'support');
+        }
+      }
       block('Display_screen',R*.25,R*.65,h*.56,R*.84,R*.06,h*.30,'support');
+      block('Screen_glass',R*.25,R*.618,h*.56+7,R*.80,3,h*.30-14,'display');
+      beam('Side_table_post',[R*.73,-R*.22,s*.17],[R*.73,-R*.22,s*1.1],10);
+      ellipse('Side_table',R*.73,-R*.22,s*1.1,R*.17,R*.17,14,'accent');
       loungeChair('Swivel_chair',0,-R*.17,R*1.12,R*.85,0);
       const angle=(p.angle-35)*pi/180;
-      for(const o of g.out.slice(first))o.v=o.v.map(([x,y,z])=>[x*Math.cos(angle)-y*Math.sin(angle),x*Math.sin(angle)+y*Math.cos(angle),z]);
       for(const o of g.out)o.v=o.v.map(([x,y,z])=>[x*w/(2*R),y*d/(2*R),z]);
+      for(const o of g.out)o.v=o.v.map(([x,y,z])=>[x*Math.cos(angle)-y*Math.sin(angle),x*Math.sin(angle)+y*Math.cos(angle),z]);
     }else if(podcast){
       const stations=Array.from({length:33},(_,i)=>{
         const u=i/32,x=(u-.5)*w*.9,y=d*(.26+.19*Math.sin(u*pi));
@@ -471,13 +610,25 @@ function buildReferenceFurniture(id, p, g, familyType) {
         loungeChair('Interview_chair_'+(side+1),side*w*.26,-d*.13,w*.24,d*.56,side*-1.0);
       }
       ellipse('Studio_table',0,-d*.21,0,w*.10,d*.22,s*.91,'accent');
+      for(let i=0;i<40;i++){
+        const a=2*pi*i/40,X=w*.10*Math.cos(a),Y=-d*.21+d*.22*Math.sin(a);
+        beam('Table_flute_'+i,[X,Y,7],[X,Y,s*.89],4,'support');
+      }
       for(const side of [-1,1]){
+        const X=side*w*.43;
+        block('Wall_diffuser_'+side,X,d*.263,h*.12,9,9,h*.64,'diffuser');
         const tip=[side*w*.18,-d*.13,s*1.62];
         g.path('Mic_arm_'+side,[[side*w*.05,-d*.21,s*.91],[side*w*.06,-d*.21,s*1.64],[side*w*.13,-d*.15,s*1.85],tip],9,'support');
         g.ball('Microphone_'+side,...tip,24,'support',38);
       }
     }else if(gaming){
       shell('Gaming_canopy',w,d,h,45,'accent');
+      for(const side of [-1,1]){
+        for(let i=0;i<24;i++){
+          const X=side*(w/2+3),Y=d*(-.455+i*.91/23);
+          beam('Canopy_flute_'+side+'_'+i,[X,Y,26],[X,Y,h*.77],Math.min(9,d*.010),'accent');
+        }
+      }
       block('Media_backwall',0,d*.44,0,w*.95,60,h*.91,'support');
       block('Twin_desk',0,d*.14,s*1.39,w*.92,d*.43,45,'accent');
       for(const side of [-1,1]){
@@ -486,6 +637,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
         block('Monitor_'+side,x,d*.36,s*1.64,w*.36,30,(h-s)*.48,'support');
         block('Screen_glass_'+side,x,d*.36-19,s*1.64+12,w*.34,6,(h-s)*.44,'display');
         block('Keyboard_'+side,x,d*.06,s*1.39+45,w*.17,d*.08,12,'support');
+        pad('Mouse_'+side,x+w*.115,d*.055,s*1.39+45,w*.033,d*.055,16,'support');
         loungeChair('Gaming_chair_'+(side+1),x,-d*.29,w*.19,d*.30,pi);
       }
       block('Canopy_light',0,d*.10,h-53,w*.73,30,8,'main');
@@ -526,16 +678,34 @@ function buildReferenceFurniture(id, p, g, familyType) {
       }return;
     }
     const modules=p.count||5,cell=w/modules;
-    if(kinetic)block('Timber_backpanel',0,d*.30,0,w,d*.14,h,'accent');
+    if(kinetic){
+      block('Timber_backpanel',0,d*.30,0,w,d*.14,h,'accent');
+      block('Steel_subframe',0,d*.08,50,w*.97,d*.20,80,'support');
+      block('Front_plinth',0,-d*.026,6,w,d*.04,128,'accent');
+      block('Plinth_light',0,-d*.048,12,w*.96,8,6,'diffuser');
+      block('Header_light',0,d*.205,h-28,w*.97,14,9,'diffuser');
+    }
     else block('Bench_plinth',0,0,0,w*.97,d*.74,s*.78,'accent');
     for(let i=0;i<modules;i++){
       const x=-w/2+(i+.5)*cell;
       if(kinetic){
-        const angle=p.angle*pi/180,hinge=d*.18;
+        const angle=p.angle*pi/180,hinge=d*.04,projection=Math.min(d*.64,h-s-16);
         const before=g.out.length;
-        pad('Folding_seat_'+i,x,hinge-d*.32,s-65,cell*.88,d*.64,65);
+        pad('Folding_seat_'+i,x,hinge-projection/2,s-65,cell*.88,projection,65);
         g.out[before].v=g.out[before].v.map(([X,Y,Z])=>[X,hinge+(Y-hinge)*Math.cos(angle)+(Z-s)*Math.sin(angle),s-(Y-hinge)*Math.sin(angle)+(Z-s)*Math.cos(angle)]);
-        beam('Hinge_'+i,[x-cell*.40,hinge,s],[x+cell*.40,hinge,s],20);
+        beam('Hinge_'+i,[x-cell*.40,hinge,s],[x+cell*.40,hinge,s],15);
+        for(const side of [-1,1]){
+          const X=x+side*cell*.28;
+          const pivot=[X,hinge,s],base=[X,hinge+18,110];
+          beam('Pedestal_'+i+'_'+side,base,pivot,18);
+          // The cylinder swivels at the base and its rod follows the seat.
+          const v=-projection*.36,q=-52;
+          const lug=[X,hinge+v*Math.cos(angle)+q*Math.sin(angle),s-v*Math.sin(angle)+q*Math.cos(angle)];
+          const joint=base.map((u,j)=>u+.53*(lug[j]-u));
+          beam('Damper_body_'+i+'_'+side,base,joint,13);
+          beam('Piston_rod_'+i+'_'+side,joint,lug,7);
+          beam('Clevis_pin_'+i+'_'+side,[X-12,lug[1],lug[2]],[X+12,lug[1],lug[2]],9);
+        }
       }else pad('Seat_'+i,x,-d*.04,s*.78,cell*.98,d*.75,s*.22,charging?'main':'accent');
       if(kinetic||charging)pad('Back_cushion_'+i,x,d*.19,s,cell*.86,d*.16,(h-s)*.50);
       if(charging && i<modules-1)block('Charging_divider_'+i,x+cell*.49,-d*.06,s,48,d*.63,75,'accent');
@@ -568,6 +738,54 @@ function buildReferenceFurniture(id, p, g, familyType) {
   for(const part of g.out)if(/(?:_diffuser|Canopy_light|Underside_light)/i.test(part.name))part.mat='diffuser';
 }
 buildReferenceFurniture.detailColors={leaf:'#4e7041',sage:'#819653',display:'#223747',diffuser:'#ffe5a9'};
+// Assembly switches use the existing saved component keys. Individual part
+// switches, older JSON settings and exports therefore share one visibility state.
+buildReferenceFurniture.assemblyControls=function(id,list,inputs,disabled,render){
+  const families={
+    'gaming-lounge-station':[
+      ['Gaming chairs / كراسي الألعاب',/^Gaming_chair/],
+      ['Screens and peripherals / الشاشات والملحقات',/^(Monitor|Screen_glass|Keyboard|Mouse)$/],
+      ['Canopy / المظلة',/^(Gaming_canopy|Canopy_)/]],
+    'podcast-interview-furniture-set':[
+      ['Interview chairs / كراسي المقابلة',/^Interview_chair/],
+      ['Microphones and arms / الميكروفونات وحواملها',/^(Mic_arm|Microphone)$/],
+      ['Overhead light / الإضاءة العلوية',/^(Arch_support|Overhead_ring|Ring_diffuser)$/],
+      ['Table / الطاولة',/^(Studio_table|Table_flute)$/]],
+    'rotating-display-seat':[
+      ['Swivel chair / الكرسي الدوار',/^Swivel_chair/],
+      ['Side table / الطاولة الجانبية',/^Side_table/],
+      ['Display shelves / رفوف العرض',/^(Display_shelf|Shelf_stay)$/],
+      ['Display screen / شاشة العرض',/^(Display_screen|Screen_glass)$/]],
+    'kinetic-seating-wall':[
+      ['Fold-up seats and mechanisms / المقاعد وآليات الطي',/^(Folding_seat|Pedestal|Hinge|Damper_body|Piston_rod|Clevis_pin)$/],
+      ['Lighting / الإضاءة',/^(Header_light|Plinth_light)$/]],
+    'sculptural-landmark-bench':[['Base and light / القاعدة والإضاءة',/^(Recessed_plinth|Subframe_rail|Underside_light)$/]],
+    'mobile-flip-top-table':[['Wheels / العجلات',/^Caster_/]],
+  };
+  const assembly=document.createElement('div'),updates=[];
+  for(const [label,pattern] of families[id]||[]){
+    const keys=[...inputs.keys()].filter(key=>pattern.test(key));
+    if(!keys.length)continue;
+    const control=document.createElement('label'),checkbox=document.createElement('input');
+    checkbox.type='checkbox';
+    const sync=()=>{
+      const visible=keys.filter(key=>!disabled.has(key)).length;
+      checkbox.checked=visible===keys.length;
+      checkbox.indeterminate=visible>0&&visible<keys.length;
+    };
+    checkbox.onchange=()=>{
+      if(!checkbox.checked&&[...inputs.keys()].every(k=>keys.includes(k)||disabled.has(k))){sync();return;}
+      for(const key of keys){
+        if(checkbox.checked)disabled.delete(key);else disabled.add(key);
+        inputs.get(key).checked=checkbox.checked;
+      }
+      render();
+    };
+    control.append(checkbox,document.createTextNode(' '+label));assembly.append(control);
+    sync();updates.push(sync);
+  }
+  if(updates.length){list.prepend(assembly);list.onchange=()=>updates.forEach(sync=>sync());}
+};
 buildReferenceFurniture.detailMTL=()=>Object.entries(buildReferenceFurniture.detailColors).map(([name,hex])=>{
   const rgb=[1,3,5].map(i=>(parseInt(hex.slice(i,i+2),16)/255).toFixed(5)).join(' ');
   return '\nnewmtl '+name+'\nKd '+rgb+(name==='diffuser'?'\nKe '+rgb:'')+'\nNs '+(name==='display'?85:12)+'\nd 1\nillum 2\n';
