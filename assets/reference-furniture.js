@@ -4,15 +4,58 @@ function buildReferenceFurniture(id, p, g, familyType) {
   const {box,beam,ellipse,sweep}=g;
   const pi=Math.PI;
   function block(name,x,y,z,width,depth,height,material='main'){
+    if(/worktop|study_desk|book_shelf|writing_tablet|side_panel|table_top/i.test(name)){
+      const r=Math.min(4,width*.035,depth*.035,height*.16);
+      const layers=[[0,r],[r,0],[height-r,0],[height,r]];
+      sweep(name,layers.map(([level,inset])=>{
+        const X=width/2-inset,Y=depth/2-inset;
+        return [[-X+r,-Y],[X-r,-Y],[X,-Y+r],[X,Y-r],[X-r,Y],[-X+r,Y],[-X,Y-r],[-X,-Y+r]].map(([u,v])=>[x+u,y+v,z+level]);
+      }),material);return;
+    }
     box(name,x-width/2,y-depth/2,z,width,depth,height,material);
   }
   function pad(name,x,y,z,width,depth,height,material='main'){
-    const profile=[[0,.91],[.16,.985],[.48,1],[.84,.98],[1,.89]];
-    sweep(name,profile.map(([level,size])=>Array.from({length:32},(_,i)=>{
-      const a=2*pi*i/32;
+    const upholstered=/cushion|pillow|backrest|chair_back|chair_seat|tier_|seat_pad|raised_back/i.test(name);
+    // A crowned top, rolled edge and a shallow welt share the same closed
+    // surface so that switching a cushion off also removes its seam.
+    const profile=upholstered?
+      [[0,.86],[.05,.92],[.16,.973],[.29,.992],[.32,1],[.35,.992],[.53,.991],[.73,.966],[.87,.88],[.96,.64],[1,.23]]:
+      [[0,.91],[.16,.985],[.48,1],[.84,.98],[1,.89]];
+    const segments=upholstered?48:32;
+    sweep(name,profile.map(([level,size])=>Array.from({length:segments},(_,i)=>{
+      const a=2*pi*i/segments;
       const rounded=v=>Math.sign(v)*Math.pow(Math.abs(v),.38);
       return [x+width*.5*size*rounded(Math.cos(a)),y+depth*.5*size*rounded(Math.sin(a)),z+level*height];
     })),material);
+  }
+  function caster(name,x,y,r){
+    const center=r,halfAxle=r*.65;
+    beam(name+'_spindle',[x,y,center],[x,y,2*r],r*.21,'support');
+    for(const side of [-1,1]){
+      const axle=x+side*halfAxle;
+      const tyre=[[-.27,.82],[-.21,.95],[-.12,1],[.12,1],[.21,.95],[.27,.82]];
+      sweep(name+'_wheel_'+side,tyre.map(([offset,radius])=>Array.from({length:18},(_,i)=>{
+        const a=2*pi*i/18;
+        return [axle+offset*r,y+r*radius*Math.cos(a),center+r*radius*Math.sin(a)];
+      })),'support');
+    }
+    beam(name+'_axle',[x-halfAxle,y,center],[x+halfAxle,y,center],r*.24,'support');
+  }
+  function spray(name,x,y,z,r,seed){
+    // Each folded leaf has two skins and a ridge. Merge the leaves of a shoot
+    // into one named component for part selection and file size.
+    const vertices=[],faces=[];
+    for(let i=0;i<15;i++){
+      const a=i*2.39996+seed,length=r*(.62+.36*Math.sin(i*1.36+seed));
+      const reach=.3+.6*i/15,tipZ=z+r*(.38+.72*(1-reach));
+      const root=[x+Math.cos(a)*r*reach*.5,y+Math.sin(a)*r*reach*.5,z+r*.4];
+      const end=[root[0]+length*Math.cos(a),root[1]+length*Math.sin(a),tipZ];
+      const mid=root.map((v,k)=>(v+end[k])/2),side=[-Math.sin(a)*r*.13,Math.cos(a)*r*.13,0];
+      const leaf=[root,mid.map((v,k)=>v+side[k]),end,mid.map((v,k)=>v-side[k]),[mid[0],mid[1],mid[2]+r*.10],[mid[0],mid[1],mid[2]-r*.023]];
+      const start=vertices.length;vertices.push(...leaf);
+      for(let j=0;j<4;j++){faces.push([start+j,start+(j+1)%4,start+4],[start+(j+1)%4,start+j,start+5]);}
+    }
+    g.add(name,vertices,faces,seed%2?'leaf':'sage');
   }
   function sled(name,x,y,z,width,depth,top){
     for(const side of [-1,1]) {
@@ -43,7 +86,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
       for(let i=0;i<5;i++){
         const a=2*pi*i/5, x=w*.48*Math.cos(a), y=d*.52*Math.sin(a);
         beam('Base_spoke_'+i,[0,0,110],[x,y,40],16);
-        g.ball('Caster_'+i,x,y,24,24,'support');
+        caster('Caster_'+i,x,y,24);
       }
     }else if(tub||hood){
       ellipse('Recessed_plinth',0,0,0,w*.40,d*.40,s*.22,'accent');
@@ -97,7 +140,22 @@ function buildReferenceFurniture(id, p, g, familyType) {
         }),'accent');
       }else for(let i=0;i<9;i++)block('Canopy_slat_'+i,0,-d*.45+i*d*.1125,h-t,inner,d*.065,t,'accent');
     }else shell('Enclosure',w,d,h,t,egg?'egg':'round');
-    if(!window)pad('Acoustic_back',center,d*.44,0,opening*.95,t*1.5,h*(egg?.78:gable?.74:.92));
+    if(!slats&&!gable){
+      const radius=Math.min(w,d)*.032;
+      ellipse('Recessed_light_trim',0,-d*.16,h-t-7,radius,radius,8,'support');
+      ellipse('Warm_diffuser',0,-d*.16,h-t-9,radius*.81,radius*.81,3,'diffuser');
+    }
+    if(!window){
+      const radiusX=egg?w*.49:Math.min(w*.16,h*.16),radiusZ=egg?h*.55:radiusX;
+      const outline=[[-inner/2,0],[inner/2,0]];
+      if(gable)outline.push([inner/2,h*.76-t],[0,h-t],[-inner/2,h*.76-t]);
+      else if(slats)outline.push([inner/2,h-t],[-inner/2,h-t]);
+      else for(let i=0;i<=32;i++){
+        const a=i*pi/32;
+        outline.push([(i<16?1:-1)*(w/2-radiusX)+(radiusX-t)*Math.cos(a),h-radiusZ+(radiusZ-t)*Math.sin(a)]);
+      }
+      sweep('Acoustic_back',[d/2-t,d/2].map(Y=>outline.map(([X,Z])=>[X,Y,Z])),'main');
+    }
     if(window||gable){
       const side=-w*.36;
       for(let i=1;i<=3;i++)block('Book_shelf_'+i,side,0,s+(h*.70-s)*i/3,w*.20,d*.77,t,'accent');
@@ -113,7 +171,12 @@ function buildReferenceFurniture(id, p, g, familyType) {
     block('Seat_plinth',center,-d*.035,0,opening*.88,d*.77,s*.7,'support');
     pad('Seat_cushion',center,-d*.035,s*.70,opening*.88,d*.77,s*.30);
     if(!window)pad('Backrest',center,d*.24,s,opening*.85,d*.21,Math.min(s*.9,(h-s)*.49));
-    pad('Loose_pillow',center-opening*.25,d*.09,s,opening*.26,d*.18,s*.52);
+    const pillowHeight=Math.min(s*.62,opening*.33),pillowWidth=Math.min(s*.75,opening*.31);
+    pad('Loose_pillow',0,0,0,pillowWidth,pillowHeight,Math.min(115,d*.12));
+    const pillow=g.out[g.out.length-1];
+    pillow.v=pillow.v.map(([u,v,thickness])=>[
+      center-opening*.25+u+.09*v,d*.16+.22*v-thickness,s+pillowHeight*.51+v-.08*u
+    ]);
     if(['privacy-booth-seat','acoustic-nest-chair','canopy-reading-lounger'].includes(id)){
       beam('Table_stem',[opening*.34,-d*.29,0],[opening*.34,-d*.29,s*1.44],15);
       ellipse('Side_table',opening*.34,-d*.29,s*1.44,opening*.17,d*.14,24,'accent');
@@ -223,7 +286,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
         return [section(u,D/2,base),section(u,D/2+t,base),section(u,D/2+t,h),section(u,D/2,h)];
       }),'main');
     }
-    if(cart)for(const side of [-1,1])for(const end of [-1,1])g.ball('Caster_'+side+'_'+end,side*w*.45,end*d*.37,25,25,'support');
+    if(cart)for(const side of [-1,1])for(const end of [-1,1])caster('Caster_'+side+'_'+end,side*w*.45,end*d*.37,25);
     if(bench){
       const levels=id==='step-bookshelf-seating'?3:1;
       for(let i=0;i<levels;i++){
@@ -264,7 +327,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
         block('Foot_'+side,x,0,foot,55,d*.81,34,'support');
         block('Column_'+side,x,0,foot+34,55,70,h*.55-foot-34,'support');
         block('Telescoping_post_'+side,x,0,h*.55,44,56,h*.45-t,'support');
-        if(mobile)for(const end of [-1,1])g.ball('Caster_'+side+'_'+end,x,end*d*.36,24,24,'support');
+        if(mobile)for(const end of [-1,1])caster('Caster_'+side+'_'+end,x,end*d*.36,24);
       }return;
     }
     if(id==='media-review-table'){
@@ -287,7 +350,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
         pad('Bench_base_'+side,x,0,0,w*.23,d*.85,seat*.79,'accent');
         pad('Bench_cushion_'+side,x,0,seat*.79,w*.24,d*.85,seat*.21);
         pad('Side_backrest_'+side,w*.44*side,0,seat,w*.09,d*.85,H*.42);
-        if(id==='mobile-collaboration-pod')for(const end of [-1,1])g.ball('Caster_'+side+'_'+end,x,end*d*.43,35,35,'support');
+        if(id==='mobile-collaboration-pod')for(const end of [-1,1])caster('Caster_'+side+'_'+end,x,end*d*.43,35);
       }
       pad('Meeting_table',0,0,h*.72,w*.32,d*.51,t,'accent');sled('Table_frame',0,0,0,w*.22,d*.32,h*.72);
       if(roof)block('Ceiling_light',0,0,H-t-10,w*.42,30,10,'main');
@@ -421,7 +484,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
         const x=side*w*.23;
         block('Desk_support_'+side,x,d*.24,0,44,d*.24,s*1.39,'support');
         block('Monitor_'+side,x,d*.36,s*1.64,w*.36,30,(h-s)*.48,'support');
-        block('Screen_glass_'+side,x,d*.36-19,s*1.64+12,w*.34,6,(h-s)*.44,'main');
+        block('Screen_glass_'+side,x,d*.36-19,s*1.64+12,w*.34,6,(h-s)*.44,'display');
         block('Keyboard_'+side,x,d*.06,s*1.39+45,w*.17,d*.08,12,'support');
         loungeChair('Gaming_chair_'+(side+1),x,-d*.29,w*.19,d*.30,pi);
       }
@@ -459,7 +522,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
       for(let i=0;i<22;i++){
         const a=i*2.4,r=w*.12*Math.sqrt((i+.5)/22),X=r*Math.cos(a),Y=d*.20+r*Math.sin(a),Z=h*.86+h*.06*Math.cos(i);
         beam('Tree_branch_'+i,[0,d*.20,h*.73],[X,Y,Z],6,'accent');
-        g.ball('Foliage_'+i,X,Y,Z,Math.min(w*.044,d*.10),'main',h*.065);
+        spray('Foliage_'+i,X,Y,Z-h*.03,Math.min(w*.065,d*.15),i);
       }return;
     }
     const modules=p.count||5,cell=w/modules;
@@ -494,7 +557,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
       }
       if(charging){
         block('Planter_trough',0,d*.32,s*.97,w*.95,d*.20,s*.35+(h-s)*.36,'accent');
-        for(let i=0;i<modules*6;i++)g.ball('Plant_'+i,(i+.5)/(modules*6)*w*.92-w*.46,d*.32,s*1.32+(h-s)*.36,Math.min(65,cell*.16),'main',75);
+        for(let i=0;i<modules*6;i++)spray('Plant_'+i,(i+.5)/(modules*6)*w*.92-w*.46,d*.32,s*1.32+(h-s)*.36-15,Math.min(87,cell*.22),i);
       }
     }
   }
@@ -502,5 +565,11 @@ function buildReferenceFurniture(id, p, g, familyType) {
   else if(['sculptural-landmark-bench','parametric-wave-bench'].includes(id))waveBench();
   else if(['podcast-interview-furniture-set','gaming-lounge-station','rotating-display-seat'].includes(id))media();
   else ({chair,lounge,nook,desk,shelving,team})[familyType]();
+  for(const part of g.out)if(/(?:_diffuser|Canopy_light|Underside_light)/i.test(part.name))part.mat='diffuser';
 }
+buildReferenceFurniture.detailColors={leaf:'#4e7041',sage:'#819653',display:'#223747',diffuser:'#ffe5a9'};
+buildReferenceFurniture.detailMTL=()=>Object.entries(buildReferenceFurniture.detailColors).map(([name,hex])=>{
+  const rgb=[1,3,5].map(i=>(parseInt(hex.slice(i,i+2),16)/255).toFixed(5)).join(' ');
+  return '\nnewmtl '+name+'\nKd '+rgb+(name==='diffuser'?'\nKe '+rgb:'')+'\nNs '+(name==='display'?85:12)+'\nd 1\nillum 2\n';
+}).join('');
 if(typeof module!=='undefined')module.exports=buildReferenceFurniture;
