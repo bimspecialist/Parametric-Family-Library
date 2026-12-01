@@ -31,6 +31,13 @@ function chair(get, p) {
   near(Math.atan2(rear[1]-front[1],rear[2]-front[2])*180/Math.PI,p.angle);
 }
 const checks = {
+  'circular-social-bench'(get,p) {
+    const first = get('Recessed_plinth_0').v[0];
+    const last = get('Recessed_plinth_' + (p.count - 1)).v.at(-4);
+    const bearing = point => Math.atan2(point[0], point[1]) * 180 / Math.PI;
+    // The end joint is inset by 0.3 percent of a module at each end.
+    near(bearing(last) - bearing(first), (360 - p.angle) * (1 - 0.006 / p.count));
+  },
   'angled-feature-bookcase'(get,p) {
     const [a,b,c,d] = get('Tapered_end_1').v;
     near(c[1],b[1]);

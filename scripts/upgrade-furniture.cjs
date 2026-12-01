@@ -16,6 +16,8 @@ glass:{name:'Tinted glass appearance / مظهر زجاج ملون',color:'#a5d2d
 rubber:{name:'Rubber / مطاط',color:'#292d30',ks:.03,ns:7,kind:'solid'},
 };
 function roleDefaults(i){
+ if(i===18)return ['sand','steel','fabric'];
+ if([48,49,52,57].includes(i))return ['sand','steel','oak'];
  const primary=i<7?'charcoal':i<30?'sand':i===54?'sand':i<60?'oak':
    [60,61,69].includes(i)?'oak':i===67?'charcoal':'sand';
  return [primary,'steel',(i===50?'laminate':'oak')];

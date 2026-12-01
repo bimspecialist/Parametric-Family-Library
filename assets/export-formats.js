@@ -5,8 +5,6 @@
   const button = document.getElementById('obj');
   if (!button || (!window.bimExportParts && !window.bimExportOBJ)) return;
   const names = ['STL', 'PLY', 'DXF', 'glTF', 'GLB', 'IFC'];
-  const graphURL=new URL('revit-graph.js',document.currentScript.src).href;
-  let graphLoad;
   function currentSelection(){
     const source=window.bimExportParts?window.bimExportParts():{id:location.pathname.split('/').filter(Boolean).slice(-2)[0]||'family',selection:'all',parts:parseOBJ(window.bimExportOBJ())};
     if(!source.parts.length)throw Error('No geometry is available for this selection.');
@@ -41,32 +39,8 @@
   note.textContent='STL / PLY / DXF: mm, Z-up. glTF / GLB: metres, Y-up. IFC4: generic tessellated BIM elements (mm); review classification and properties in your BIM software.';
   controls.after(note);
   const local=document.createElement('details'),summary=document.createElement('summary');
-  summary.textContent='RFA · RVT · DWG — Local Autodesk export / التصدير المحلي';
+  summary.textContent='DWG via AutoCAD / التصدير إلى أوتوكاد';
   local.append(summary);note.after(local);
-  const revitHelp=document.createElement('p');
-  revitHelp.textContent='Revit 2025/2026: download a .dyn file, then open it in Manage → Dynamo and click Run to save. The file contains the selected geometry and materials. Edit dimensions on the website before exporting. / نزّل ملف Dynamo، ثم افتحه في Revit من إدارة ← Dynamo واضغط Run واختر مكان الحفظ. تُضبط الأبعاد والمكونات في الموقع قبل التصدير.';
-  local.append(revitHelp);
-  for(const format of ['RFA','RVT']){
-    const item=document.createElement('button');item.type='button';item.textContent=format+' via Dynamo (.dyn)';
-    item.onclick=async()=>{
-      item.disabled=true;
-      try{
-        const source=currentSelection();
-        if(!window.bimRevitGraph){
-          graphLoad??=new Promise((resolve,reject)=>{
-            const lib=document.createElement('script');lib.src=graphURL;
-            lib.onload=resolve;lib.onerror=()=>{lib.remove();reject(Error('Could not load the Dynamo exporter.'));};
-            document.head.append(lib);
-          }).catch(error=>{graphLoad=undefined;throw error;});
-          await graphLoad;
-        }
-        const colors={...source.colors};
-        for(const [slot,m] of readMaterials())if(m.rgb)colors[slot]='#'+m.rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*255))).toString(16).padStart(2,'0')).join('');
-        download(window.bimRevitGraph(format,source.base,triangles(source.parts),colors),source.base+'-to-'+format+'.dyn');
-      }catch(error){alert(error.message);}finally{item.disabled=false;}
-    };
-    local.append(item);
-  }
   const cadHelp=document.createElement('p');
   cadHelp.textContent='AutoCAD: open the 3D DXF and use Save As → AutoCAD Drawing (.dwg). Units are millimetres. / افتح ملف DXF في AutoCAD واختر حفظ باسم ثم DWG. الوحدة مليمتر.';
   const cad=document.createElement('button');cad.type='button';cad.textContent='DWG via AutoCAD (.dxf)';
