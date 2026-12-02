@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{NAME}} | BIM Specialist</title><link rel="icon" href="../../assets/favicon.webp"><link rel="stylesheet" href="../../assets/interior.css"></head>
+<body><header class="bs-brand-row"><img src="../../assets/brand-logo.webp" alt="BIM Specialist"><a class="bs-brand-return" href="../../index.html">Library / المكتبة</a></header>
+<main><div class="heading"><p>{{ROOM}}</p><h1>{{NAME}}</h1><p lang="ar" dir="rtl">{{ARABIC}}</p></div>
+<div class="layout"><section class="studio"><label>View / زاوية العرض <select id="view"><option value="3d">3D · Orbit / تدوير</option><option value="front">Front / أمامي</option><option value="side">Side / جانبي</option><option value="top">Plan / علوي</option></select></label>
+<canvas id="preview" aria-label="{{NAME}} · interactive model" tabindex="0"></canvas><small>Drag or use the arrow keys to orbit / اسحب أو استخدم مفاتيح الأسهم لتدوير المجسّم</small><p id="stats"></p></section>
+<aside><h2>Design / التصميم</h2><fieldset><legend>Dimensions / الأبعاد</legend><div id="dimensions"></div></fieldset>
+<fieldset><legend>Finishes / الخامات</legend><div id="finishes"></div></fieldset><fieldset class="optional-components"><legend>Components / المكوّنات</legend><div id="components"></div></fieldset>
+<button id="reset">Restore design / استعادة التصميم</button></aside></div>
+<section class="downloads"><h2>Export / التصدير</h2><label>Parts / الأجزاء <select id="exportPart"></select></label>
+<button id="obj">OBJ</button><button id="mtl">MTL</button><button id="png">PNG</button><button id="json">Save JSON</button><label>Load JSON / استعادة الإعدادات <input id="load" type="file" accept=".json"></label><p role="status" id="feedback"></p></section>
+<section id="views"><h2>Model views / صور المجسّم</h2><div class="gallery">{{GALLERY}}</div></section></main>
+<script type="application/json" id="design">{{DATA}}</script>
+<script src="../../assets/mesh-preview.js"></script><script src="../../assets/interior-materials.js"></script><script src="../../assets/interior-model.js"></script>
+<script src="../../assets/interior-editor.js"></script><script src="../../assets/export-formats.js"></script></body></html>

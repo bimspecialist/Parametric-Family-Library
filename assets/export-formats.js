@@ -56,6 +56,7 @@
       else if(current){
         if(op==='Kd')current.rgb=args.slice(0,3).map(Number);
         if(op==='Ns')current.gloss=Number(args[0]);
+        if(op==='Pm')current.metallic=Number(args[0]);
         if(op==='d'||op==='Tr')current.alpha=op==='d'?Number(args[0]):1-Number(args[0]);
       }
     }
@@ -265,7 +266,7 @@
         metallic?.36:/fabric|felt|charcoal|sand/.test(finish)?.92:/glass/.test(finish)?.16:.64;
       const alpha=clamp(imported.alpha??1);
       const mat={name:slot===finish?slot:slot+' / '+finish,doubleSided:true,
-        pbrMetallicRoughness:{baseColorFactor:[...linear,alpha],metallicFactor:metallic?(finish==='steel'?.28:.82):0,roughnessFactor:roughness}};
+        pbrMetallicRoughness:{baseColorFactor:[...linear,alpha],metallicFactor:clamp(imported.metallic??(metallic?(finish==='steel'?.28:.82):0)),roughnessFactor:roughness}};
       if(alpha<1)mat.alphaMode='BLEND';
       if(slot==='diffuser')mat.emissiveFactor=linear.map(v=>v*.7);
       const i=gltf.materials.push(mat)-1;materialIds.set(slot,i);return i;
