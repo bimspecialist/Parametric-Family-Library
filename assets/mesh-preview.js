@@ -15,7 +15,13 @@
       const hash=Math.imul((i+137)*(j+37),2654435761)>>>24;
       tile[j*128+i]=kind==='wood'?7*fibre+(hash-128)*.024:
         kind==='cloth'?((i%4<2)===(j%4<2)?4:-4)+(hash-128)*.030:
-        kind==='metal'?2*Math.sin(31*b)+(hash-128)*.012:0;
+        kind==='metal'?2*Math.sin(31*b)+(hash-128)*.012:
+        kind==='marble'?18*Math.pow(Math.max(0,Math.cos(a+b+1.4*Math.sin(b)+.5*Math.sin(3*a))),18)-2:
+        kind==='travertine'?4*Math.sin(6*b+Math.sin(a))-(hash>247?10:0):
+        kind==='stone'?(hash-128)*.028:
+        kind==='boucle'?4*Math.sin(26*a+Math.sin(23*b))+(hash-128)*.045:
+        kind==='velvet'?3*Math.sin(a+b)+(hash-128)*.016:
+        kind==='leather'?2*Math.cos(12*a+2*Math.sin(13*b))+(hash-128)*.021:0;
     }
     return textures[kind]=tile;
   }
