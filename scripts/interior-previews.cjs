@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url'),{createHash}=require('node:crypto');
 const root=path.resolve(process.argv[2]||'.');
-const designs=JSON.parse(fs.readFileSync(path.join(root,'families.json'))).filter(f=>f.interiorSuite);
+const designs=JSON.parse(fs.readFileSync(path.join(root,'families.json'))).filter(f=>f.interiorSuite).flatMap(f=>f.variants||[f]);
 async function main(){
   fs.mkdirSync(path.join(root,'previews'),{recursive:true});
   const browser=await chromium.launch({headless:true,executablePath:process.env.INTERIOR_CHROMIUM||undefined,args:['--no-sandbox']});
