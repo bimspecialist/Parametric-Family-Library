@@ -1053,7 +1053,8 @@
     "ar": "كرسي دراسة بظهر عالٍ",
     "category": "Furniture",
     "url": "families/high-back-quiet-study-chair/index.html",
-    "preview": "previews/high-back-quiet-study-chair.png"
+    "preview": "previews/high-back-quiet-study-chair-geometry-v2.svg",
+    "conceptArtwork": false
   },
   {
     "id": "privacy-wing-chair",
@@ -1117,7 +1118,8 @@
     "ar": "كرسي اختبار مدمج",
     "category": "Furniture",
     "url": "families/compact-exam-chair/index.html",
-    "preview": "previews/compact-exam-chair.png"
+    "preview": "previews/compact-exam-chair-geometry-v2.svg",
+    "conceptArtwork": false
   },
   {
     "id": "modular-lounge-blocks",
@@ -1269,7 +1271,8 @@
     "ar": "جلسة قراءة بمظلة",
     "category": "Furniture",
     "url": "families/canopy-reading-lounger/index.html",
-    "preview": "previews/canopy-reading-lounger.png"
+    "preview": "previews/canopy-reading-lounger-geometry-v2.svg",
+    "conceptArtwork": false
   },
   {
     "id": "curtained-quiet-seat",
@@ -1485,7 +1488,8 @@
     "ar": "طاولة مراجعة المشاريع",
     "category": "Furniture",
     "url": "families/project-review-table/index.html",
-    "preview": "previews/project-review-table.png"
+    "preview": "previews/project-review-table-geometry-v2.svg",
+    "conceptArtwork": false
   },
   {
     "id": "standing-huddle-table",
