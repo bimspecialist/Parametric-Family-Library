@@ -80,6 +80,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
   function chair(){
     const swivel=id==='swivel-study-stool', perch=id==='perching-lean-stool', tub=id==='soft-pod-chair', hood=id==='acoustic-study-pod-seat';
     const wing=id==='privacy-wing-chair', lounge=id==='reading-lounge-chair', tablet=id==='tablet-arm-study-chair'||id==='compact-exam-chair'||hood;
+    const highBack=id==='high-back-quiet-study-chair', exam=id==='compact-exam-chair';
     const H=h, seatWidth=w*(hood||wing||tub?.82:.94);
     if(swivel){
       beam('Swivel_column',[0,0,80],[0,0,s-t],25);
@@ -91,6 +92,17 @@ function buildReferenceFurniture(id, p, g, familyType) {
     }else if(tub||hood){
       ellipse('Recessed_plinth',0,0,0,w*.40,d*.40,s*.22,'accent');
       pad('Seat_base',0,0,s*.22,w*.88,d*.86,s*.78-t);
+    }else if(exam){
+      // Compact cantilever-style sled frame, with closed side runners.
+      const R=12, X=w*.39, Y=d*.40, Z=s-t-12;
+      for(const side of [-1,1]){
+        const x=side*X;
+        beam('Exam_runner_'+side,[x,-Y,R],[x,Y,R],R);
+        beam('Exam_front_stile_'+side,[x,-Y,R],[x,-d*.30,Z],R);
+        beam('Exam_rear_stile_'+side,[x,Y,R],[x,d*.30,Z],R);
+        beam('Exam_seat_rail_'+side,[x,-d*.30,Z],[x,d*.30,Z],R);
+      }
+      beam('Exam_crossbrace',[-X,Y,R],[X,Y,R],R);
     }else{
       for(const side of [-1,1]) for(const end of [-1,1]){
         beam('Leg_'+side+'_'+end,[side*w*.46,end*d*.46,0],[side*w*.37,end*d*.34,s-t],perch||lounge?24:15,perch||lounge?'accent':'support');
@@ -107,7 +119,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
       }
       sweep('Wraparound_shell',sections,wing?'accent':'main');
     }
-    const backHeight=perch?H*.60:H*(hood?.55:1);
+    const backHeight=perch?H*.60:H*(hood?.55:highBack?.76:1);
     const before=g.out.length;
     pad('Back_cushion',0,0,0,seatWidth*.95,backHeight,Math.min(d*.17,85));
     if(perch||lounge){
@@ -136,6 +148,13 @@ function buildReferenceFurniture(id, p, g, familyType) {
     }else g.out[before].v=g.out[before].v.map(([x,y,z])=>[x,d*.32+z+y*.10,s+y+backHeight/2]);
     if(!wing&&!tub&&!hood&&!perch&&!lounge)for(const side of [-1,1])
       beam('Back_support_'+side,[side*w*.29,d*.25,s-t],[side*w*.29,d*.38,s+backHeight*.28],15,'support');
+    if(highBack){
+      // Separate padded headrest, supported by continuous rear uprights.
+      pad('Headrest',0,0,0,seatWidth*.70,H*.22,Math.min(d*.19,90));
+      const head=g.out[g.out.length-1];
+      head.v=head.v.map(([x,y,z])=>[x,d*.32+z+y*.10+H*.086,s+H*.87+y]);
+      for(const side of [-1,1])beam('Headrest_stile_'+side,[side*w*.23,d*.42,s+backHeight*.26],[side*w*.23,d*.42+H*.085,s+H*.95],12,'support');
+    }
     if(hood){
       shell('Acoustic_hood',w,d,s+H+75,Math.min(35,w*.05),'round');
       pad('Rear_lining',0,d*.43,0,w*.90,d*.12,s+H*.95);
@@ -146,14 +165,21 @@ function buildReferenceFurniture(id, p, g, familyType) {
       beam('Rear_post_'+a,[a*w*.37,d*.34,s-t],[a*w*.47,d*.37,s+H*.4],18,'accent');
     }
     if(tablet){
-      beam('Writing_arm',[-w*.43,-d*.20,s-t],[-w*.43,-d*.20,s+H*.42],14);
-      pad('Writing_tablet',-w*.31,-d*.23,s+H*.42,w*.48,d*.40,25,'accent');
+      const tabletZ=exam?s+Math.max(170,Math.min(260,H*.48)):s+H*.42;
+      if(exam){
+        beam('Exam_tablet_post',[-w*.39,-d*.30,s-t-12],[-w*.39,-d*.30,tabletZ-10],12);
+        beam('Exam_tablet_bracket',[-w*.39,-d*.30,tabletZ-10],[-w*.13,-d*.30,tabletZ-10],10);
+        block('Exam_writing_surface',-w*.22,-d*.32,tabletZ,w*.58,d*.56,22,'accent');
+      }else{
+        beam('Writing_arm',[-w*.43,-d*.20,s-t],[-w*.43,-d*.20,tabletZ],14);
+        pad('Writing_tablet',-w*.31,-d*.23,tabletZ,w*.48,d*.40,25,'accent');
+      }
     }
   }
   function nook(){
     const egg=id==='reading-cocoon-chair'||id==='acoustic-nest-chair';
     const window=id==='window-reading-perch', gable=id==='book-nook-daybed', study=id==='semi-enclosed-study-nook';
-    const slats=study||id==='alcove-bench-with-side-panels';
+    const slats=study||id==='alcove-bench-with-side-panels', canopy=id==='canopy-reading-lounger';
     const inner=w-2*t, opening=gable?inner*.75:inner, center=gable?inner*.125:0;
     if(gable||slats){
       for(const side of [-1,1])block('Side_panel_'+side,side*(w-t)/2,0,0,t,d,gable?h*.76:h,'accent');
@@ -163,13 +189,21 @@ function buildReferenceFurniture(id, p, g, familyType) {
           return [[x,-d/2,z-t],[x,d/2,z-t],[x,d/2,z],[x,-d/2,z]];
         }),'accent');
       }else for(let i=0;i<9;i++)block('Canopy_slat_'+i,0,-d*.45+i*d*.1125,h-t,inner,d*.065,t,'accent');
+    }else if(canopy){
+      // Open reading pavilion: four posts, two beams and a ventilated slatted roof.
+      const post=Math.min(65,t), X=w/2-post/2, Y=d*.43;
+      for(const side of [-1,1]){
+        for(const end of [-1,1])block('Canopy_post_'+side+'_'+end,side*X,end*Y,0,post,post,h-2*t,'support');
+        block('Canopy_side_beam_'+side,side*X,0,h-2*t,post,d,t,'support');
+      }
+      for(let i=0;i<9;i++)block('Open_canopy_slat_'+i,0,(i/8-.5)*d*.90,h-t,w,d*.065,t,'accent');
     }else shell('Enclosure',w,d,h,t,egg?'egg':'round');
-    if(!slats&&!gable){
+    if(!slats&&!gable&&!canopy){
       const radius=Math.min(w,d)*.032;
       ellipse('Recessed_light_trim',0,-d*.16,h-t-7,radius,radius,8,'support');
       ellipse('Warm_diffuser',0,-d*.16,h-t-9,radius*.81,radius*.81,3,'diffuser');
     }
-    if(!window){
+    if(!window&&!canopy){
       const radiusX=egg?w*.49:Math.min(w*.16,h*.16),radiusZ=egg?h*.55:radiusX;
       const outline=[[-inner/2,0],[inner/2,0]];
       if(gable)outline.push([inner/2,h*.76-t],[0,h-t],[-inner/2,h*.76-t]);
@@ -661,7 +695,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
       for(let i=0;i<=n;i++)block('Shelf_divider_'+i,(i/n-.5)*w*.92,d*.34,0,t,d*.28,h-t,'accent');
       block('Rear_shelf',0,d*.34,h*.45,w*.95,d*.28,t);return;
     }
-    const split=id==='split-team-table';
+    const split=id==='split-team-table', review=id==='project-review-table';
     for(let i=0;i<(split?2:1);i++){
       const W=split?w*.495:w,x=split?(i-.5)*w*.5:0;
       pad('Worktop_'+i,x,0,h-t,W,d,t,id==='brainstorm-table-with-writable-top'?'accent':'main');
@@ -669,6 +703,14 @@ function buildReferenceFurniture(id, p, g, familyType) {
     const legCount=split?3:2;
     for(let i=0;i<legCount;i++)block('Panel_leg_'+i,(i/(legCount-1)-.5)*w*.87,0,0,t*1.35,d*.80,h-t,'support');
     block('Stretcher',0,0,h*.39,w*.87,t,h*.61-t);
+    if(review){
+      // Dedicated presentation screen, rear risers and drawing review ledge.
+      const screenW=w*.64, screenH=Math.min(520,screenW*.56), Y=d*.39, base=h+Math.min(170,h*.20);
+      for(const side of [-1,1])block('Review_screen_riser_'+side,side*screenW*.32,Y,h,35,45,base-h,'support');
+      block('Review_display_frame',0,Y,base,screenW,38,screenH,'support');
+      block('Review_display_glass',0,Y-22,base+12,screenW-24,6,screenH-24,'display');
+      block('Drawing_ledge',0,-d*.40,h,w*.52,Math.min(110,d*.14),12,'accent');
+    }
     for(let i=0;i<n;i++){
       const x=((i+.5)/n-.5)*w*.92;
       if(split||id==='standing-huddle-table')pad('Desk_screen_'+i,x,d*.30,h,w*.91/n,t,h*.29,'accent');
