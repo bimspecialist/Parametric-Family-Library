@@ -6,7 +6,7 @@ const read=(file)=>fs.readFileSync(path.join(root,file),'utf8');
 const template=read('scripts/interior-page.html');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const catalog=JSON.parse(read('families.json')).filter(f=>!f.interiorSuite);
-const ids=new Set(catalog.map(f=>f.id)),hashes=new Set();
+const ids=new Set(catalog.map(f=>f.id)),hashes=new Set(),groups=new Map();
 const angles=['3d','front','top'],captions=['Perspective / منظور','Elevation / واجهة','Plan / مسقط'];
 fs.mkdirSync(out,{recursive:true});
 if(out!==root){
@@ -51,7 +51,14 @@ for(const suite of suites)for(const type of types){
   const replacements={NAME:esc(title),ARABIC:esc(ar),ROOM:rooms[type.room].map(esc).join(' / '),GALLERY:gallery,DATA:JSON.stringify({id,type,suite}).replaceAll('<','\\u003c')};
   fs.mkdirSync(path.dirname(path.join(out,url)),{recursive:true});
   fs.writeFileSync(path.join(out,url),template.replace(/\{\{(\w+)\}\}/g,(_,k)=>replacements[k]));
-  catalog.push({id,title,ar,category:'Furniture',url,preview,interiorSuite:suite.id,suiteName:[suite.en,suite.ar],room:rooms[type.room]});
+  const variant={id,title,ar,category:'Furniture',url,preview,interiorSuite:suite.id,suiteName:[suite.en,suite.ar],room:rooms[type.room]};
+  if(!groups.has(type.id))groups.set(type.id,{...variant,title:type.en,ar:type.ar,interiorType:type.id,variants:[]});
+  groups.get(type.id).variants.push(variant);
 }
+for(const family of groups.values()){
+  assert.equal(family.variants.length,suites.length,family.interiorType+' missing style');
+  catalog.push(family);
+}
+assert.equal(groups.size,types.length,'Missing family types');
 fs.writeFileSync(path.join(out,'families.json'),JSON.stringify(catalog,null,2)+'\n');
 console.log(hashes.size+' distinct interiors, '+tested+' geometry configurations, '+catalog.length+' total library entries');
