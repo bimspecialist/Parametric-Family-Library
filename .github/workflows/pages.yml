@@ -32,6 +32,15 @@ jobs:
       - run: node scripts/interior-previews.cjs
       - run: node scripts/brand-smoke.cjs
       - run: node scripts/overlap-audit.cjs
+      - name: Archive geometry quality reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: geometry-quality-reports
+          path: |
+            quality-reports/overlap-audit.json
+            quality-reports/geometry-duplicates.json
+          if-no-files-found: warn
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
