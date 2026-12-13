@@ -23,3 +23,4 @@ jobs:
       - run: npx esbuild assets/material-studio.js --bundle --format=iife --outfile=assets/material-studio.bundle.js
       - run: node scripts/material-studio-unit-qa.cjs
       - run: node scripts/material-pack-browser-qa.cjs
+      - run: node scripts/external-model-browser-qa.cjs
