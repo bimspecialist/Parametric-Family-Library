@@ -24,6 +24,7 @@ jobs:
       - run: node scripts/upgrade-furniture.cjs
       - run: node scripts/normalize-generator-exports.cjs
       - run: node scripts/reading-cocoon-geometry-qa.cjs
+      - run: node scripts/sculptural-bench-dimension-qa.cjs
       - run: node scripts/qa-angle-geometry.cjs
       - run: node scripts/previews.cjs
       - run: node scripts/reference-boards.cjs
@@ -36,6 +37,8 @@ jobs:
       - run: node scripts/overlap-audit.cjs
       - run: node scripts/release-audit.cjs
       - run: node scripts/design-review-index.cjs
+      - run: node scripts/family-page-details.cjs
+      - run: node scripts/family-page-details-qa.cjs
       - run: node scripts/site-release.cjs
       - run: node scripts/offline-qa.cjs
       - name: Archive geometry quality reports
@@ -48,6 +51,7 @@ jobs:
             quality-reports/geometry-duplicates.json
             quality-reports/release-audit.json
             quality-reports/design-review-index.json
+            quality-reports/visual-review-queue.json
           if-no-files-found: warn
       - uses: actions/upload-pages-artifact@v3
         with:
