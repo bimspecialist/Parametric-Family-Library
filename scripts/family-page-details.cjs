@@ -23,7 +23,7 @@ function render(f,record,audit,desc,revision){
 }
 function enrich(html,section){
  assert(!html.includes('id="bs-family-details"'),'Already enriched');
- const css='<link rel="stylesheet" href="../../assets/family-details.css">';section+='<script src="../../assets/material-bridge.js" defer></script><script src="../../assets/family-workspace.js" defer></script>';
+ const css='<link rel="stylesheet" href="../../assets/family-details.css"><link rel="stylesheet" href="../../assets/site-language.css"><script src="../../assets/site-language-data.js" defer></script><script src="../../assets/site-language.js" defer></script>';section+='<script src="../../assets/material-bridge.js" defer></script><script src="../../assets/family-workspace.js" defer></script><script src="../../assets/site-language-mount.js" defer></script>';
  if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,css+'</head>');
  else if(/<header\b/i.test(html))html=html.replace(/<header\b/i,css+'<header');
  else throw Error('Page header missing');

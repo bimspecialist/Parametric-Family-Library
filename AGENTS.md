@@ -14,3 +14,5 @@ Core rules:
 - Facility tags are suggested uses, not regulatory approval; prefer reviewed explicit multi-value metadata. Material Studio must open the actual edited full visible assembly, preserve its geometry and source units, expose independent per-component assignments, identify procedural/custom textures and document export limits. No claim of renderer parity, native Revit materials, or verified product performance.
 
 - Follow D13 shared family workspace and format-specific guidance. Keep original generator event handlers and verification evidence; no decorative warning banners or misleading export claims.
+
+- D14: All pages use fixed LTR layout, with independent EN/AR/ZH-Hans/ES primary and optional secondary languages; preserve original technical information and file identifiers. Extend the curated translation dictionary as new controls and families are added.
