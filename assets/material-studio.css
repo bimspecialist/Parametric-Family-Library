@@ -36,3 +36,6 @@
 @media(max-width:1100px){.bs-scientific-studio .workspace{grid-template-columns:minmax(175px,220px) minmax(0,1fr)}.bs-scientific-studio .editor{grid-column:1/-1}.studio-expanded .workspace{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.bs-scientific-studio main{padding:10px}.bs-scientific-studio .workspace{grid-template-columns:minmax(0,1fr)}.bs-scientific-studio #view{height:390px}.studio-expanded #view{height:70vh}.studio-nav{margin-left:0}.bs-scientific-studio .presets{max-height:390px}.lighting-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-segments button{font-size:11px;padding:7px}.studio-header{gap:8px}.studio-header strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.bs-scientific-studio *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Only the material card starts native drag; the image and text must not steal it. */
+.bs-scientific-studio .swatch>*{pointer-events:none;user-select:none}.bs-scientific-studio .swatch img{-webkit-user-drag:none;user-select:none}.studio-drop-hint{pointer-events:none}
