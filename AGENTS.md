@@ -18,3 +18,5 @@ Core rules:
 - D14: All pages use fixed LTR layout, with independent EN/AR/ZH-Hans/ES primary and optional secondary languages; preserve original technical information and file identifiers. Extend the curated translation dictionary as new controls and families are added.
 
 - D15: one settings gear, fixed LTR, language pair, theme and length preference. mm canonical geometry; never rescale geometry on preference change. Convert only explicit length parameters and keep export-specific units unchanged.
+
+- D16: use the approved Scientific Studio light/dark direction; preserve all geometry, IDs and exports. Do not label procedural swatches as scanned material, or publish unverified real-world texture assets.
