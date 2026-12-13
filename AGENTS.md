@@ -1,0 +1,10 @@
+# BIM Specialist — repository instructions
+Read [Family Design & Acceptance Standard v1.0](docs/family-design-standard.md) before creating, modifying, reviewing or publishing any family. Treat its MUST requirements as binding project acceptance criteria. Use [the family review template](docs/family-review-template.md) to record evidence for each actual design, including generated interior variants.
+
+Core rules:
+- Prioritize faithful model geometry over the reference image's attractiveness, count of families, or speed. Preserve approved references; never replace a reference to hide a mismatch. Trace every critical reference feature to actual geometry and inspect the real exported mesh and actual model views. No visual sign-off without visual evidence.
+- Validate units, dimensional fidelity, mesh topology, intended joins vs actual clashes, all applicable mounting modes, parameter changes and presets, and complete/individual exports. Do not conflate AABB candidates with confirmed collisions, or CI success with visual/structural/Revit approval.
+- Every newly published family must meet the standard; if evidence is missing record REVIEW/NOT TESTED and do not publish as approved. Keep legacy entries and repair them in prioritized batches rather than deleting or relabeling them to conceal problems. For concept models explicitly disclose untested Revit import and fabrication/structural limitations.
+- Keep the approved website identity, original IDs/routes, files and working features. Use safe atomic commits, no force push or confidential data. Read current main and Actions before changes; avoid canceling a running deployment. Report commit, tests actually run, remaining issues and deployment status. Never promise or fabricate completed tests.
+- Scheduled work: follow this file and the standard at every run; prioritize existing fidelity/geometry issues, then at most one genuinely new family after the acceptance gates pass. Skip addition rather than publish an incomplete family.
+- Maintain versioned standards and regression tests for new defect types. Documentation is an acceptance policy, not proof that all checks are implemented in CI.
