@@ -27,3 +27,4 @@ jobs:
       - run: node scripts/material-pack-browser-qa.cjs
       - run: node scripts/external-model-browser-qa.cjs
       - run: node scripts/material-bundled-browser-qa.cjs
+      - run: node scripts/material-request-order-browser-qa.cjs

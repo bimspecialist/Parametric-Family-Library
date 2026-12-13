@@ -45,6 +45,7 @@ jobs:
       - run: node scripts/family-page-details.cjs
       - run: node scripts/family-page-details-qa.cjs
       - run: node scripts/site-release.cjs
+      - run: node scripts/material-request-order-browser-qa.cjs _site
       - run: node scripts/material-bundled-browser-qa.cjs _site
       - run: node scripts/material-studio-browser-qa.cjs
       - run: node scripts/offline-qa.cjs
