@@ -49,7 +49,15 @@ function magneticGeometry(c){
     paths.push(p);
     for(let side of [-1,1]){let g=`track_${i}_${side<0?"A":"B"}`;tube(g,g,"steel",p.map(v=>[v[0],v[1]+side*spacing/2,v[2]]),r,n)}
     if(c.supports){const steps=c.layout==="loop"?[0,8,p.length-9,p.length-1]:[0,Math.floor(p.length/4),Math.floor(p.length/2),Math.floor(p.length*3/4),p.length-1];for(let j=0;j<steps.length;j++){let v=p[steps[j]],g=`support_${i}_${j+1}`;box(g+"_foot",g,"dark",v[0],v[1],z,80,spacing+50,12);tube(g+"_post",g,"steel",[[v[0],v[1],z+12],[v[0],v[1],v[2]-r]],Math.min(12,spacing/5),n);box(g+"_crossbar",g,"steel",v[0],v[1],v[2]-r-9,24,spacing+2*r,9)}}
-    if(c.magnets){for(let j=0;j<c.modules;j++){let x=length*(-.36+.72*(j+.5)/c.modules),g=`magnet_${i}_${j+1}`,side=j%2?1:-1,yy=y+side*lane*.33, mw=Math.min(100,length*.12),md=Math.min(65,lane*.13),mh=90;box(g+"_base",g,"dark",x,yy,z,mw+20,md+20,14);box(g+"_housing",g,"steel",x,yy,z+14,mw,md,mh);box(g+"_pole",g,j%2?"red":"blue",x,yy,z+14+mh,mw*.84,md*.84,12);for(let t=0;t<3;t++){let zz=z+28+t*21;for(let side of [-1,1]){box(g+"_coil_"+t+"_x"+side,g,"copper",x+side*(mw/2+1),yy,zz,2,md+4,8);box(g+"_coil_"+t+"_y"+side,g,"copper",x,yy+side*(md/2+1),zz,mw,2,8)}}}}
+    if(c.magnets){for(let j=0;j<c.modules;j++){let x=length*(-.36+.72*(j+.5)/c.modules),g=`magnet_${i}_${j+1}`,side=j%2?1:-1,yy=y+side*lane*.33, mw=Math.min(100,length*.12),md=Math.min(65,lane*.13),mh=90;
+      // Keep the module in its lane and try the opposite side if a support foot occupies this position.
+      if(c.supports){
+        const indices=c.layout==="loop"?[0,8,p.length-9,p.length-1]:[0,1,2,3,4].map(q=>Math.min(p.length-1,Math.floor(p.length*q/4)));
+        const blocked=Y=>indices.some(k=>Math.abs(p[k][0]-x)<(mw+100)/2&&Math.abs(p[k][1]-Y)<(md+spacing+70)/2);
+        const other=y-side*lane*.33;
+        if(blocked(yy)&&!blocked(other))yy=other;
+      }
+      box(g+"_base",g,"dark",x,yy,z,mw+20,md+20,14);box(g+"_housing",g,"steel",x,yy,z+14,mw,md,mh);box(g+"_pole",g,j%2?"red":"blue",x,yy,z+14+mh,mw*.84,md*.84,12);for(let t=0;t<3;t++){let zz=z+28+t*21;for(let side of [-1,1]){box(g+"_coil_"+t+"_x"+side,g,"copper",x+side*(mw/2+1),yy,zz,2,md+4,8);box(g+"_coil_"+t+"_y"+side,g,"copper",x,yy+side*(md/2+1),zz,mw,2,8)}}}}
     if(c.balls){let v=p[1],g=`ball_${i}`;sphere(g,g,"ball",[v[0],v[1],v[2]+r+c.ball/2],c.ball/2)}
   }
   if(c.sign){let g="information_panel";box("sign_base",g,"dark",c.w/2-110,c.d/2-110,z,160,150,12);box("sign_post",g,"steel",c.w/2-110,c.d/2-110,z+12,30,30,160);box("sign_screen",g,"dark",c.w/2-110,c.d/2-110,z+172,175,30,145);box("sign_display",g,"cyan",c.w/2-110,c.d/2-127,z+184,150,5,117)}

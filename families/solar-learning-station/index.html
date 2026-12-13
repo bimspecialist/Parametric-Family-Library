@@ -48,7 +48,7 @@ return {out,pi,ta,sin,cos,add,sweep,poly,box,ellipse,beam,path,ring,ball,panel,r
     g.beam('Trunnion_'+side,[x-31,0,h],[x+31,0,h],36,'support',32);
     g.beam('Axle_cap_'+side,[x-34,0,h],[x+34,0,h],12,'accent');
   }
-  for(const end of [-1,1])g.box('Base_tie_'+end,-X,end*Y-20,8,2*X,40,40,'main');
+  for(const end of [-1,1])g.box('Base_tie_'+end,-X+27,end*Y-20,8,2*X-54,40,40,'main');
   function point(x,y,q){return [x,y*Math.cos(a)-q*Math.sin(a),h+y*Math.sin(a)+q*Math.cos(a)];}
   function slab(name,x,y,W,D,z,t,mat){g.sweep(name,[z,z+t].map(q=>[[x,y],[x+W,y],[x+W,y+D],[x,y+D]].map(([u,v])=>point(u,v,q))),mat);}
   slab('Panel_backsheet',-w/2,-d/2,w,d,35,15,'support');

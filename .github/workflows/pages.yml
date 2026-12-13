@@ -10,7 +10,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,6 +26,7 @@ jobs:
       - run: npx esbuild assets/material-studio.js --bundle --format=iife --outfile=assets/material-studio.bundle.js
       - run: cp node_modules/three/LICENSE assets/three-LICENSE.txt
       - run: node scripts/material-studio-unit-qa.cjs
+      - run: node scripts/furniture-joint-qa.cjs
       - run: node scripts/upgrade-furniture.cjs
       - run: node scripts/normalize-generator-exports.cjs
       - run: node scripts/reading-cocoon-geometry-qa.cjs

@@ -34,5 +34,5 @@ function panel(name,x,y,w,h,z,t,fn,mat="main",nx=10,ny=8){let v=[],f=[],s=(nx+1)
 function rail(w,h){box("Backing", -w/2,-h/2,0,w,h,18,"support")}
 function hang(name,x,y,z){beam(name,[x,y,0],[x,y,z],5,"support",8)}
 return {out,pi,ta,sin,cos,add,sweep,poly,box,ellipse,beam,path,ring,ball,panel,rail,hang};
-})();((p,g)=>{let s=p.width/p.count;for(let i=0;i<p.count;i++){let x=-p.width/2+i*s+(i%2)*p.gap,y=i*(p.thick+15);g.box("Display_"+i,x,y,60,s*.9,p.thick,p.height-120,i%2?"accent":"main");g.box("Top_rail_"+i,-p.width/2,y-15,p.height-60,p.width+p.gap,p.thick+30,60,"support");g.box("Bottom_rail_"+i,-p.width/2,y-15,0,p.width+p.gap,p.thick+30,25,"support")}})(p,g);for(const o of g.out)o.v=o.v.map(([x,y,z])=>mount==="Wall"?[x,-z,y]:mount==="Ceiling"?[x,-y,-z]:[x,y,z]);return g.out;});</script></html>
+})();((p,g)=>{let s=p.width/p.count;for(let i=0;i<p.count;i++){let x=-p.width/2+i*s+(i%2)*p.gap,y=i*(p.thick+30);g.box("Display_"+i,x,y,60,s*.9,p.thick,p.height-120,i%2?"accent":"main");g.box("Top_rail_"+i,-p.width/2,y-15,p.height-60,p.width+p.gap,p.thick+30,60,"support");g.box("Bottom_rail_"+i,-p.width/2,y-15,0,p.width+p.gap,p.thick+30,25,"support")}})(p,g);for(const o of g.out)o.v=o.v.map(([x,y,z])=>mount==="Wall"?[x,-z,y]:mount==="Ceiling"?[x,-y,-z]:[x,y,z]);return g.out;});</script></html>
 <script src="../../assets/export-formats.js"></script>

@@ -37,7 +37,7 @@ return {out,pi,ta,sin,cos,add,sweep,poly,box,ellipse,beam,path,ring,ball,panel,r
 })();((p,g)=>{
   // Local y is up the wall, z projects out from its face.
   const {width:w,depth:d,thick:t}=p,a=p.angle*Math.PI/180,z=750,b=20,pin=b+t+52;
-  g.box('Timber_backplate',-w/2,z-60,0,w,d+150,b,'main');
+  g.box('Timber_backplate',-w/2,z-60,0,w,d+142,b,'main');
   for(const side of [-1,1])g.box('Cabinet_jamb_'+side,side*(w/2+9)-9,z-48,0,18,d+130,pin+t+3,'main');
   g.box('Cabinet_top',-w/2-18,z+d+82,0,w+36,17,pin+t+3,'main');
   g.box('Shelf_light',-w*.4,z+d+35,b+pin-10,w*.80,5,8,'accent');

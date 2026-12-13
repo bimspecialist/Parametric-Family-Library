@@ -126,19 +126,19 @@ function buildReferenceFurniture(id, p, g, familyType) {
       const a=p.angle*pi/180, rise=backHeight/Math.cos(a), bottom=s+8;
       const backPoint=(x,v,q)=>[x,d*.29+v*Math.sin(a)+q*Math.cos(a),bottom+v*Math.cos(a)-q*Math.sin(a)];
       g.out[before].v=g.out[before].v.map(([x,y,z])=>backPoint(x,(y/backHeight+.5)*rise,-z));
-      const railsZ=s-t-16;
+      const railsZ=s-t-16-(perch?12:4);
       for(const side of [-1,1]){
         const x=side*w*.37;
         block('Side_apron_'+side,x,0,railsZ-18,28,d*.72,34,'accent');
-        block('Seat_rail_'+side,0,side*d*.33,railsZ-18,w*.74,25,34,'accent');
+        block('Seat_rail_'+side,0,side*d*.33,railsZ-18,w*.74-28,25,34,'accent');
         const end=backPoint(side*w*.30,rise*.32,5);
         beam('Back_stile_'+side,[side*w*.30,d*.29,railsZ],end,12,'support');
         beam('Back_fastener_'+side,end,[end[0],end[1]+9,end[2]],7,'support');
       }
       if(lounge){
-        block('Front_stretcher',0,-d*.416,s*.32,w*.86,24,32,'accent');
+        block('Front_stretcher',0,-d*.416,s*.32,w*.86-24,24,32,'accent');
         for(const side of [-1,1])block('Side_stretcher_'+side,side*w*.43,0,s*.32,24,d*.85,32,'accent');
-        for(let j=0;j<6;j++)block('Seat_webbing_'+j,0,(j/5-.5)*d*.6,railsZ+13,w*.71,25,4,'support');
+        for(let j=0;j<6;j++)block('Seat_webbing_'+j,0,(j/5-.5)*(d*.66-50),railsZ+16,w*.74,25,4,'support');
       }else{
         pad('Saddle_shell',0,-d*.055,s-t-12,seatWidth,d*.85,12,'accent');
         block('Back_shell',0,0,0,seatWidth*.91,18,rise*.84,'accent');
@@ -410,7 +410,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
     }
     if(tapered){
       block('Back_panel',0,rear-t/2,base,inner,t,h-base,'main');
-      block('Recessed_plinth',0,(rear+front(base))/2,12,inner-12,rear-front(base)-20,base-12,finish);
+      block('Recessed_plinth',0,(rear+front(base))/2,12,inner-28,rear-front(base)-20,base-12,finish);
       for(let i=0;i<=n;i++){
         const z=base+(h-base-t)*i/n,F=front(z+t),B=rear-t;
         block('Book_shelf_'+i,0,(B+F)/2,z,inner,B-F,t,'main');
@@ -455,8 +455,8 @@ function buildReferenceFurniture(id, p, g, familyType) {
     for(let i=0;i<levels;i++){
       const z=(i+1)*rise,F=front+i*run,B=-d/2;
       block('Timber_carcass_'+i,0,(F+B)/2,i*rise,inner,B-F,rise,'accent');
-      block('Recessed_shadow_line_'+i,0,F-2,z-t*.80,inner*.985,5,t*.30,'support');
-      block('Tread_nosing_'+i,0,F+run*.49,z-5,inner,run+10,7,'accent');
+      block('Recessed_shadow_line_'+i,0,F-2.5,z-t*.80,inner*.985,5,t*.30,'support');
+      block('Tread_nosing_'+i,0,F+(run-10)/2,z,inner,run+10,2,'accent');
       pad('Seat_cushion_'+i,stepped?(i%2-.5)*w*.43:0,F+run*.49,z+2,inner*(stepped?.34:.91),run*.80,Math.min(48,rise*.20),'main');
     }
     if(!stepped){
@@ -482,9 +482,9 @@ function buildReferenceFurniture(id, p, g, familyType) {
     block('Shelf_backing',0,d/2-t*.27,deck,inner,t*.54,h-deck,'accent');
     for(let i=0;i<=n;i++){
       const z=bottom+i*gap;
-      block('Book_shelf_'+i,0,0,z,inner,d,t,'accent');
+      block('Book_shelf_'+i,0,-t*.27,z,inner,d-t*.54,t,'accent');
       if(i===n)continue;
-      if(stepped)block('Centre_divider_'+i,0,0,z+t,t,d,gap-t,'accent');
+      if(stepped)block('Centre_divider_'+i,0,-t*.27,z+t,t,d-t*.54,gap-t,'accent');
       for(const side of [-1,1]){
         const x=side*inner*.24;
         for(let j=0;j<7;j++){
@@ -516,7 +516,8 @@ function buildReferenceFurniture(id, p, g, familyType) {
     }
     function shelf(name,z,height,depth,mat){
       sweep(name,Array.from({length:curved?19:2},(_,i)=>{
-        const u=i/(curved?18:1);
+        const inset=id==='double-faced-bookstack' && name.startsWith('Shelf_') ? t/w : 0;
+        const u=inset+(1-2*inset)*i/(curved?18:1);
         return [section(u,-depth/2,z),section(u,depth/2,z),section(u,depth/2,z+height),section(u,-depth/2,z+height)];
       }),mat);
     }
@@ -525,7 +526,10 @@ function buildReferenceFurniture(id, p, g, familyType) {
       const z=base+(h-base-t)*i/Math.max(1,n-1);
       shelf('Shelf_'+i,z,t,D,'main');
     }
-    if(tower)block('Central_column',0,0,base,w*.27,D*.45,h-base-t,'support');
+    if(tower){
+      const pitch=(h-base-t)/Math.max(1,n-1);
+      for(let i=0;i<n-1;i++)block(i?'Central_column_'+i:'Central_column',0,0,base+t+i*pitch,w*.27,D*.45,pitch-t,'support');
+    }
     else for(const side of [-1,1]){
       const u=side===1?1:0;
       if(open && id!=='double-faced-bookstack'){
@@ -549,7 +553,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
       for(let i=0;i<3;i++){
         const before=g.out.length, a=2*pi*i/3+pi/3, y=D*.30+span/2;
         block('Worktop_'+i,0,y,h-t,D,span,t);
-        sled('Outer_frame_'+i,0,y+span*.38,0,D*.95,60,h-t);
+        sled('Outer_frame_'+i,0,y+span*.38,0,D*.95,76,h-t);
         for(const o of g.out.slice(before))o.v=o.v.map(([x,y,z])=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),z]);
       }return;
     }
@@ -571,13 +575,13 @@ function buildReferenceFurniture(id, p, g, familyType) {
         block('Mounting_plate_'+side,x,axisY,h-t-7,72,100,7,'support');
         for(const offset of [-22,22]){
           const X=x+offset;
-          block('Hinge_ear_'+side+'_'+offset,X,axisY,pin,8,32,30,'support');
+          block('Hinge_ear_'+side+'_'+offset,X,axisY,pin,8,32,29,'support');
           beam('Hinge_boss_'+side+'_'+offset,[X-4,axisY,pin],[X+4,axisY,pin],16);
         }
       }
       for(const part of g.out.slice(before))part.v=part.v.map(([x,y,z])=>[x,axisY+(y-axisY)*Math.cos(a)-(z-pin)*Math.sin(a),pin+(y-axisY)*Math.sin(a)+(z-pin)*Math.cos(a)]);
-      block('Modesty_panel',0,axisY,pin*.44,w*.73,18,pin*.24,'support');
-      block('Frame_transom',0,axisY,pin*.71,w*.76,42,36,'support');
+      block('Modesty_panel',0,axisY,pin*.44,Math.min(w*.73,w*.76-32),18,pin*.24,'support');
+      block('Frame_transom',0,axisY,pin*.71,w*.76-32,42,36,'support');
       for(const side of [-1,1]){
         const x=w*.38*side;
         block('Wheel_rail_'+side,x,0,48,46,d*.80,30,'support');
@@ -603,7 +607,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
     }else sled('Desk_frame',0,0,0,w*.93,d*.87,h-t);
     if(id==='double-study-desk')sled('Centre_frame',0,0,0,46,d*.87,h-t);
     if(['single-study-desk','double-study-desk','media-review-table','power-integrated-desk'].includes(id))
-      block('Modesty_panel',0,d*.30,h*.30,w*.82,t,h*.70-t,'main');
+      block('Modesty_panel',0,d*.30,h*.30,w*.80-75,t,h*.70-t,'main');
     if(id==='cluster-study-table')pad('Power_spine',0,0,h,w*.74,d*.13,h*.18,'accent');
     if(!id.includes('single')&&!id.includes('double'))for(const side of [-1,1])power(side*w*.23,-d*.12,side);
   }
@@ -672,7 +676,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
         block('Upper_carcass_'+i,X,d*.20,h*.28,bay-3,d*.32,h*.23,'accent');
         pad('Seat_cushion_'+i,X,d*.19,h*.51,bay*.96,d*.29,55,'main');
         pad('Back_cushion_'+i,X,d*.33,h*.51+52,bay*.93,d*.09,h*.25,'main');
-        block('Front_edge_'+i,X,-d*.38,h*.28-15,bay-5,12,15,'accent');
+        block('Front_edge_'+i,X,-d*.38-6,h*.28-15,bay-5,12,15,'accent');
       }
       const px=(w-planter)/2;
       block('Planter_box',px,d*.13,0,planter,d*.46,h*.55,'accent');
@@ -693,7 +697,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
         block('End_panel_'+side,side*w*.38,-d*.46,0,w*.24,t,h-t,'support');
       }
       for(let i=0;i<=n;i++)block('Shelf_divider_'+i,(i/n-.5)*w*.92,d*.34,0,t,d*.28,h-t,'accent');
-      block('Rear_shelf',0,d*.34,h*.45,w*.95,d*.28,t);return;
+      for(let i=0;i<n;i++)block(i?'Rear_shelf_'+i:'Rear_shelf',((i+.5)/n-.5)*w*.92,d*.34,h*.45,w*.92/n-t,d*.28,t);return;
     }
     const split=id==='split-team-table', review=id==='project-review-table';
     for(let i=0;i<(split?2:1);i++){
@@ -702,7 +706,8 @@ function buildReferenceFurniture(id, p, g, familyType) {
     }
     const legCount=split?3:2;
     for(let i=0;i<legCount;i++)block('Panel_leg_'+i,(i/(legCount-1)-.5)*w*.87,0,0,t*1.35,d*.80,h-t,'support');
-    block('Stretcher',0,0,h*.39,w*.87,t,h*.61-t);
+    const span=w*.87/(legCount-1);
+    for(let i=0;i<legCount-1;i++)block(i?'Stretcher_'+i:'Stretcher',-w*.435+(i+.5)*span,0,h*.39,span-t*1.35,t,h*.61-t);
     if(review){
       // Dedicated presentation screen, rear risers and drawing review ledge.
       const screenW=w*.64, screenH=Math.min(520,screenW*.56), Y=d*.39, base=h+Math.min(170,h*.20);
@@ -729,10 +734,10 @@ function buildReferenceFurniture(id, p, g, familyType) {
     }
     for(let m=0;m<modules;m++){
       const left=-w/2+m*moduleWidth;
-      block('Recessed_plinth_'+m,left+moduleWidth/2,0,0,moduleWidth*.93,d*.76,sculpted?s*.55:45,'support');
+      block('Recessed_plinth_'+m,left+moduleWidth/2,0,0,moduleWidth*.93,d*.76,sculpted?s*.54-25:45,'support');
       if(sculpted){
-        block('Underside_light_'+m,left+moduleWidth/2,-d*.384,s*.49,moduleWidth*.89,9,16,'diffuser');
-        for(const side of [-1,1])block('Subframe_rail_'+m+'_'+side,left+moduleWidth/2,side*d*.33,s*.52,moduleWidth*.97,32,25,'support');
+        block('Underside_light_'+m,left+moduleWidth/2,-d*.38-4.5,s*.54-41,moduleWidth*.89,9,16,'diffuser');
+        for(const side of [-1,1])block('Subframe_rail_'+m+'_'+side,left+moduleWidth/2,side*d*.33,s*.54-25,moduleWidth*.97,32,25,'support');
       }else{
         for(const side of [-1,1]){
           const y=side*d*.36,v=.5+y/(d*.96);
@@ -913,8 +918,8 @@ function buildReferenceFurniture(id, p, g, familyType) {
     if(kinetic){
       block('Timber_backpanel',0,d*.30,0,w,d*.14,h,'accent');
       block('Steel_subframe',0,d*.08,50,w*.97,d*.20,80,'support');
-      block('Front_plinth',0,-d*.026,6,w,d*.04,128,'accent');
-      block('Plinth_light',0,-d*.048,12,w*.96,8,6,'diffuser');
+      block('Front_plinth',0,-d*.04,6,w,d*.04,128,'accent');
+      block('Plinth_light',0,-d*.06-4,12,w*.96,8,6,'diffuser');
       block('Header_light',0,d*.205,h-28,w*.97,14,9,'diffuser');
     }
     else block('Bench_plinth',0,0,0,w*.97,d*.74,s*.78,'accent');
@@ -940,7 +945,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
         }
       }else pad('Seat_'+i,x,-d*.04,s*.78,cell*.98,d*.75,s*.22,charging?'main':'accent');
       if(kinetic||charging)pad('Back_cushion_'+i,x,d*.19,s,cell*.86,d*.16,(h-s)*.50);
-      if(charging && i<modules-1)block('Charging_divider_'+i,x+cell*.49,-d*.06,s,48,d*.63,75,'accent');
+      if(charging && i<modules-1)block('Charging_divider_'+i,x+cell*.49,-d*.0775,s,48,d*.595,75,'accent');
       for(let j=0;j<12;j++){
         const X=x+cell*((j+.5)/12-.5);
         if(kinetic||!charging)beam('Timber_flute_'+i+'_'+j,[X,kinetic?d*.21:-d*.38,0],[X,kinetic?d*.21:-d*.38,kinetic?h:s*.77],Math.min(cell/32,12),'accent');

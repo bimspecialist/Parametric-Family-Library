@@ -48,11 +48,11 @@ return {out,pi,ta,sin,cos,add,sweep,poly,box,ellipse,beam,path,ring,ball,panel,r
       for(const z of [pin-68,pin+32])g.beam('Gusset_bolt_'+side+'_'+face+'_'+z,[X,y,z],[X,y+face*10,z],7,'support');
     }
   }
-  for(const end of [-1,1])g.box('Base_rail_'+end,-spread-20,end*beam*.82-14,16,2*spread+40,28,32,'support');
+  for(const end of [-1,1])g.box('Base_rail_'+end,-spread-20,end*beam*.82-14,18,2*spread+40,28,32,'support');
   g.box('Timber_header',-top-beam/2,-beam/2,pin,2*top+beam,beam,h-pin,'main');
   g.box('Bearing_plate',-50,-42,pin-12,100,84,12,'support');
   const z=pin-37;
-  for(const x of [-26,26])g.box('Bearing_cheek_'+x,x-4,-18,z-9,8,36,35,'support');
+  for(const x of [-26,26])g.box('Bearing_cheek_'+x,x-4,-18,z-9,8,36,34,'support');
   g.beam('Pivot_pin',[-33,0,z],[33,0,z],10,'support');
   const bob=[0,L*Math.sin(a),z-L*Math.cos(a)];
   g.beam('Pendulum',[0,0,z],bob,9,'support');g.ball('Bob',...bob,r,'accent');

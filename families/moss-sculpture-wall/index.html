@@ -39,7 +39,7 @@ return {out,pi,ta,sin,cos,add,sweep,poly,box,ellipse,beam,path,ring,ball,panel,r
   g.rail(w,h);
   for(const sign of [-1,1]){
     g.box('Vertical_rail_'+sign,sign*(w-t)/2-t/2,-h/2,18,t,h,p.depth*.7,'support');
-    g.box('Horizontal_rail_'+sign,-w/2,sign*(h-t)/2-t/2,18,w,t,p.depth*.7,'support');
+    g.box('Horizontal_rail_'+sign,-w/2+t,sign*(h-t)/2-t/2,18,w-2*t,t,p.depth*.7,'support');
   }
   for(let j=0;j<p.rows;j++)for(let i=0;i<p.count;i++){
     const x=-w/2+(i+.5)*dx,y=-h/2+(j+.5)*dy;
