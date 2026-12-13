@@ -317,4 +317,5 @@
   }
   window.bimExportMesh = exportMesh;
   window.bimParseOBJ = parseOBJ;
+  window.bimTriangulateFace = triangulateFace;
 })();
