@@ -3,6 +3,7 @@ const root=process.cwd(),stage=path.join(root,'_site'),catalog=JSON.parse(fs.rea
 assert(catalog.length>=200);
 const groups=catalog.flatMap(f=>f.variants||[f]);assert.equal(new Set(groups.map(f=>f.id)).size,groups.length);
 fs.mkdirSync(stage,{recursive:true});
+assert(fs.existsSync('assets/material-bundled/provenance.json'),'Build bundled CC0 maps before packaging');
 for(const name of ['assets','families','previews','covers','artwork','quality-reports'])if(fs.existsSync(name))fs.cpSync(name,path.join(stage,name),{recursive:true});
 fs.mkdirSync(path.join(stage,'docs'),{recursive:true});for(const name of ['family-design-standard.md','family-review-template.md','revit-material-exchange.md'])fs.copyFileSync(path.join(root,'docs',name),path.join(stage,'docs',name));
 for(const name of ['index.html','material-studio.html','families.json','.nojekyll','CATALOG-STANDARD.md'])if(fs.existsSync(name))fs.copyFileSync(name,path.join(stage,name));
