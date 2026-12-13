@@ -8,3 +8,24 @@ html[data-bs-theme=dark] .bs-modern-family{background:#0b1420;color:#e3edf8}html
 html[data-bs-theme=light]:has(.workspace .editor) header small{color:#b7ccdc}html[data-bs-theme=light]:has(.workspace .editor) header strong{color:#eff7ff}.bs-settings-panel select{overflow:hidden;text-overflow:ellipsis}
 
 .bs-settings-reset{display:block;width:100%;margin:14px 0 0!important;min-height:36px;background:#19364d!important;color:#eff7ff!important;border:1px solid #49647a!important;border-radius:7px;font:600 13px system-ui,sans-serif;cursor:pointer}.bs-settings-reset:hover{border-color:#65caff!important}
+
+/* Shared Scientific Studio palette, accessible light and dark preferences. */
+html[data-bs-theme=light] .bs-scientific-studio{--bg:#f3f6fa;--panel:#ffffff;--border:#ccd7e4;--ink:#14263c;--muted:#4d6074;--accent:#075ac9;background:var(--bg);color:var(--ink)}
+html[data-bs-theme=light] .bs-scientific-studio .studio-header{background:#fff;color:#14263c;border-color:#ccd7e4}
+html[data-bs-theme=light] .bs-scientific-studio .studio-header strong,html[data-bs-theme=light] .bs-scientific-studio .studio-header small{color:#14263c}
+html[data-bs-theme=light] .bs-scientific-studio .studio-header img{background:#102235;border-radius:7px;padding:4px}
+html[data-bs-theme=light] .bs-scientific-studio #view{background:#e8edf3}
+html[data-bs-theme=light] .bs-scientific-studio .swatch{background:#f7f9fc}
+html[data-bs-theme=light] .bs-scientific-studio button[aria-pressed=true]{background:#075ac9;color:white;border-color:#075ac9}
+html[data-bs-theme=dark] .bs-scientific-studio{--bg:#111820;--panel:#1c2631;--border:#364659;--ink:#eef4fb;--muted:#b5c4d4;--accent:#3787e8}
+html[data-bs-theme=dark] .bs-scientific-studio .studio-header{background:#18212b}
+html[data-bs-theme=light] .bs-settings{color:#14263c}
+html[data-bs-theme=light] .bs-settings>summary,html[data-bs-theme=light] .bs-settings-panel{background:#fff;color:#14263c;border-color:#bccbdb}
+html[data-bs-theme=light] .bs-settings-panel :is(label,.bs-settings-hint){color:#4d6074!important}
+html[data-bs-theme=light] .bs-settings-panel select,html[data-bs-theme=light] .bs-settings-panel option{background:#f7f9fc;color:#14263c;border-color:#bccbdb}
+html[data-bs-theme=light] .bs-settings-panel .bs-settings-reset{background:#f1f5fa!important;color:#14263c!important;border-color:#bccbdb!important}
+html[data-bs-theme=light] body:has(#grid){--bg:#f3f6fa;--card:#fff;--ink:#14263c;--muted:#4d6074;--line:#ccd7e4;--primary:#075ac9;--primary-text:#fff;--accent:#075ac9;--glow:#e9eff6;background:var(--bg)}
+html[data-bs-theme=light] body:has(#grid) .library-hero{background:#fff}
+html[data-bs-theme=light] body:has(#grid) .library-hero:after{opacity:.08}
+html[data-bs-theme=light] .bs-modern-family{background:#f3f6fa;color:#14263c}
+html[data-bs-theme=light] .bs-modern-family :is(.bs-detail-card,.bs-export-panel,.bs-export-group,.bs-guide-item){border-color:#ccd7e4;border-radius:12px}

@@ -1,5 +1,6 @@
 /* Local multi-map imports. Source references are links, not bundled image assets. */
 export const materialSources=[
+ ...[['Wood001','Light wood 001','Wood'],['Fabric001','Woven fabric 001','Fabric'],['Concrete040','Concrete 040','Concrete'],['Metal010','Brushed steel 010','Metal']].map(([id,name,category])=>({id,name,category,provider:'ambientCG',license:'CC0-1.0',url:'https://ambientcg.com/view?id='+id})),
  {id:'WoodFloor001',name:'Wood Floor 001',category:'Wood',provider:'ambientCG',license:'CC0-1.0',url:'https://ambientcg.com/view?id=WoodFloor001'},
  {id:'Concrete034',name:'Concrete 034',category:'Concrete',provider:'ambientCG',license:'CC0-1.0',url:'https://ambientcg.com/view?id=Concrete034'},
  {id:'Marble006',name:'Marble 006',category:'Stone',provider:'ambientCG',license:'CC0-1.0',url:'https://ambientcg.com/view?id=Marble006'},
