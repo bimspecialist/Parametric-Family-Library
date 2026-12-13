@@ -19,8 +19,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save playwright
+      - run: npm install --no-save playwright three@0.180.0 esbuild@0.25.10
       - run: npx playwright install --with-deps chromium
+      - run: npx esbuild assets/material-studio.js --bundle --format=iife --outfile=assets/material-studio.bundle.js
+      - run: cp node_modules/three/LICENSE assets/three-LICENSE.txt
+      - run: node scripts/material-studio-unit-qa.cjs
       - run: node scripts/upgrade-furniture.cjs
       - run: node scripts/normalize-generator-exports.cjs
       - run: node scripts/reading-cocoon-geometry-qa.cjs
@@ -39,6 +42,7 @@ jobs:
       - run: node scripts/design-review-index.cjs
       - run: node scripts/family-page-details.cjs
       - run: node scripts/family-page-details-qa.cjs
+      - run: node scripts/material-studio-browser-qa.cjs
       - run: node scripts/site-release.cjs
       - run: node scripts/offline-qa.cjs
       - name: Archive geometry quality reports
