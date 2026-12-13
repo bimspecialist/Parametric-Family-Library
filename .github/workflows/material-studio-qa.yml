@@ -1,0 +1,25 @@
+name: Material Studio isolated QA
+on:
+  pull_request:
+    branches: [main]
+    paths: ['material-studio.html','assets/material-*.js','assets/material-studio.css','scripts/material-*.cjs','.github/workflows/material-studio-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: material-studio-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright three@0.180.0 esbuild@0.25.10
+      - run: npx playwright install --with-deps chromium
+      - run: npx esbuild assets/material-studio.js --bundle --format=iife --outfile=assets/material-studio.bundle.js
+      - run: node scripts/material-studio-unit-qa.cjs
+      - run: node scripts/material-pack-browser-qa.cjs
