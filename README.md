@@ -8,3 +8,5 @@ The original generators are conceptual geometry tools, not native RFA files or c
 
 ## Quality and offline distribution
 The Pages release builds actual-model WebP covers and keeps concept artwork separate. The downloadable ZIP contains the complete staged site, including a file:// catalog. Unzip all files before opening index.html. Automated release-audit.json records exposed mounting modes, export format structure checks and review findings. Bounds checks are not a structural mounting approval, and no native Revit import is claimed. All generator pages use conceptual geometry; keep intended assembly joints and inspect unresolved overlap candidates individually.
+
+The normalized generator export bridge shares the actual OBJ button serializer and material generator, and centers single pieces at XY midpoint and base Z=0. The release audit gates deployment on default geometry and six additional format structure checks for every published design. Mounting/layout findings remain explicit review items; this is not structural or Revit validation.
