@@ -3,6 +3,28 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
 const audit=JSON.parse(fs.readFileSync(path.join(root,'assets/material-bundled/provenance.json'),'utf8'));assert.equal(audit.length,5);for(const a of audit){assert.equal(a.source.license,'CC0-1.0');for(const k of ['base','normal','roughness'])assert.match(a.map_sha256[k],/^[a-f0-9]{64}$/);}
 const p=await browser.newPage({acceptDownloads:true,viewport:{width:1440,height:1000}}),errors=[],network=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',q=>{if(/^https?:/.test(q.url()))network.push(q.url())});await p.goto(pathToFileURL(path.resolve(root,'material-studio.html')).href+'?theme=light&lang=en&unit=mm');await p.locator('#material-origin').selectOption('licensed');assert.equal(await p.locator('.swatch[data-pack]').count(),5);assert.equal(await p.evaluate(()=>Object.keys(window.BIMBundledMaps).length),0);
 const part={id:'part-0',name:'Fixture',mat:'wood',v:[[0,0,0],[1000,0,0],[1000,500,0],[0,500,0],[0,0,300],[1000,0,300],[1000,500,300],[0,500,300]],f:[[3,2,1,0],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]};const snapshot={version:1,id:'fixture',unit:'mm',up:'Z',parts:[part],colors:{wood:'#825b40'},mtl:''};await p.locator('#load-project').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({version:1,snapshot}))});await p.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Model loaded'),{},{timeout:60000});
+const search=p.locator('#material-search');
+await search.fill('  ambientCG  ');
+assert.equal(await p.locator('.swatch').count(),5);
+await search.fill('unmatched-xyz');
+assert.equal(await p.locator('#presets [role=status]').count(),1);
+await search.fill('');
+// Hold the first local pack until after a newer manual edit.
+await p.evaluate(()=>{
+ const append=document.head.append.bind(document.head);
+ document.head.append=(...nodes)=>{
+   if(!nodes[0]?.src?.endsWith('/Wood001.js'))return append(...nodes);
+   document.head.append=append;
+   window.releasePack=()=>append(...nodes);
+ };
+ document.querySelector('[data-pack="Wood001"]').click();
+ const field=document.querySelector('#roughness');
+ field.value='0.37';
+ field.dispatchEvent(new Event('input'));
+ window.releasePack();
+});
+await p.waitForFunction(()=>Boolean(window.BIMBundledMaps.Wood001));
+assert.equal(await p.locator('#roughness').inputValue(),'0.37');
 for(const a of audit){await p.locator('.swatch[data-pack="'+a.source.id+'"]').click();await p.waitForFunction(id=>document.querySelector('#status').textContent.startsWith('Material applied:')&&Boolean(window.BIMBundledMaps[id]),a.source.id,{timeout:30000});await p.waitForFunction(()=>!document.querySelector('#export-glb').disabled);assert.equal(await p.locator('#color').inputValue(),'#ffffff');}
 const save=async()=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('#save-project').click()]);return JSON.parse(fs.readFileSync(await dl.path(),'utf8'));};
 assert.equal(await p.evaluate(()=>Object.keys(window.BIMBundledMaps).length),5);const data=await save();assert.deepEqual(data.snapshot.parts,snapshot.parts);assert.equal(data.assignments['part-0'].source.id,'Metal010');assert(Object.keys(data.assignments['part-0'].maps).includes('metalness'));
