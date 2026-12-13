@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['families/**','families.json','index.html','assets/**','artwork/**','scripts/**','.github/workflows/pages.yml']
+    paths: ['families/**','families.json','index.html','material-studio.html','assets/**','artwork/**','scripts/**','.github/workflows/pages.yml']
 permissions:
   contents: read
   pages: write
@@ -42,8 +42,8 @@ jobs:
       - run: node scripts/design-review-index.cjs
       - run: node scripts/family-page-details.cjs
       - run: node scripts/family-page-details-qa.cjs
-      - run: node scripts/material-studio-browser-qa.cjs
       - run: node scripts/site-release.cjs
+      - run: node scripts/material-studio-browser-qa.cjs
       - run: node scripts/offline-qa.cjs
       - name: Archive geometry quality reports
         if: ${{ always() }}
