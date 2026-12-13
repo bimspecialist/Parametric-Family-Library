@@ -106,6 +106,9 @@ const checks = {
     const [a,b]=get('Backrest').v;
     near(Math.atan2(b[2]-a[2],b[1]-a[1])*180/Math.PI,p.angle);
     near(distance(a,b),p.width);get('Pivot_pin_3');
+    const seatRear=Math.max(...get('Seat').v.map(v=>v[1]));
+    const backFront=Math.min(...get('Backrest').v.map(v=>v[1]));
+    assert(backFront-seatRear>=2-1e-6,'Backrest cuts into the seat');
   },
   'accordion-wall'(get,p) {
     const [a,,,b]=get('Leaf_0').v;

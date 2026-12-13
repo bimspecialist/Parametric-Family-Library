@@ -39,7 +39,7 @@ return {out,pi,ta,sin,cos,add,sweep,poly,box,ellipse,beam,path,ring,ball,panel,r
   for(let i=0;i<n;i++){
     const z=(i+1)*h,y=i*d;
     g.box('Tier_'+i,-l/2,y,0,l,d,z,'main');
-    g.box('Tread_nosing_'+i,-l/2,y-6,z-12,l,16,12,'accent');
+    g.box('Tread_nosing_'+i,-l/2,y-6,z-12,l,6,12,'accent');
     const x=(i%2-.5)*l*.45,W=l*.40,D=d*.53;
     g.sweep('Upholstered_pad_'+i,[[0,.96],[6,1],[45,.99],[52,.94]].map(([q,k])=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+k*W*u/2,y+d*.55+k*D*v/2,z+q])),'accent');
   }

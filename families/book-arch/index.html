@@ -49,7 +49,7 @@ return {out,pi,ta,sin,cos,add,sweep,poly,box,ellipse,beam,path,ring,ball,panel,r
   for(const side of [-1,1]){
     const x=side<0?-R:r-t;
     for(const offset of [0,band])g.box('Jamb_'+side+'_'+offset,x+offset,-d/2,0,t,d,z,'main');
-    for(let i=0;i<3;i++)g.box('Pier_shelf_'+side+'_'+i,x,-d/2,i*z/3,band,d,t,'main');
+    for(let i=0;i<3;i++)g.box('Pier_shelf_'+side+'_'+i,x+t,-d/2,i*z/3,band-t,d,t,'main');
   }
 })(p,g);for(const o of g.out)o.v=o.v.map(([x,y,z])=>mount==="Wall"?[x,-z,y]:mount==="Ceiling"?[x,-y,-z]:[x,y,z]);return g.out;});</script></html>
 <script src="../../assets/export-formats.js"></script>

@@ -39,7 +39,7 @@ function box(name,x,y,z,w,d,h,material,group,rot=0,tx=0,ty=0){if(Math.min(w,d,h)
 function validate(c){for(let k of keys){let e=$(k);if(e.type==='number'&&(!e.value||!Number.isFinite(c[k])||c[k]<+e.min||c[k]>+e.max))return `${e.previousElementSibling.textContent}: ${e.min}–${e.max} required.`;if(e.tagName==='SELECT'&&![...e.options].some(o=>o.value===c[k]))return 'Invalid choice: '+k}if(!Number.isInteger(c.seed))return 'Variation must be a whole number.';if(c.work+c.top+40>c.h)return 'Visitor height must exceed staff worktop + 40 mm.';if(c.sill<c.stone+40||c.sill>c.d-200)return 'Visitor ledge depth is incompatible with overall depth.';if(c.plinth>=c.work-c.top-100)return 'Timber base is too high.';if(c.access&&c.w<2200)return 'Lower visitor module needs overall width of at least 2200 mm.';return ''}
 function module(w,d,group,rot,tx,ty,lower=false,joinL=false,joinR=false){let c=cfg, t=c.stone, g=c.side, wh=c.work, h=c.h, p=c.plinth, low=lower?Math.min(1050,w*.34):0;let add=(n,x,y,z,a,b,e,m)=>box(group+'_'+n,x,y,z,a,b,e,m,group,rot,tx,ty);
 // Separate front timber fascia, recessed LED, stone cladding and visitor ledge.
-add('Timber_Fascia',0,12,0,w,t,p,'wood');if(c.led)add('Recessed_LED',0,4,p-9,w,7,7,'led');
+add('Timber_Fascia',joinL?0:g,12,0,w-(joinL?0:g)-(joinR?0:g),t,p,'wood');if(c.led)add('Recessed_LED',0,4,p-9,w,7,7,'led');
 let segments=low?[[0,low,wh],[low,w-low,h]]:[[0,w,h]];for(let [x,ww,hh] of segments){add('Stone_Front_'+x,x,0,p,ww,t,hh-c.top-p,'stone');add('Visitor_Ledge_'+x,x,0,hh-c.top,ww,c.sill,c.top,'stone')}
 // Staff work surface has clear rear access. Reduced-height section shares worktop plane.
 add('Staff_Worktop',0,c.sill,wh-c.top,w,d-c.sill,c.top,'worktop');
