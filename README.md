@@ -13,3 +13,5 @@ The normalized generator export bridge shares the actual OBJ button serializer a
 
 ## Design acceptance policy (v1.0)
 Read [AGENTS.md](AGENTS.md) and [Family Design & Acceptance Standard](docs/family-design-standard.md) before changing any generator. Use the [per-design evidence template](docs/family-review-template.md) for existing repairs and new families. The policy is stricter than the existing automated checks; a passing build is not a visual approval or proof of Revit compatibility.
+
+The build produces design-review-index.json for every actual design/variant with separate technical, visual and Revit status. See docs/reviews/reading-cocoon.md for the first reference-driven corrective case.

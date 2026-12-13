@@ -23,6 +23,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node scripts/upgrade-furniture.cjs
       - run: node scripts/normalize-generator-exports.cjs
+      - run: node scripts/reading-cocoon-geometry-qa.cjs
       - run: node scripts/qa-angle-geometry.cjs
       - run: node scripts/previews.cjs
       - run: node scripts/reference-boards.cjs
@@ -34,6 +35,7 @@ jobs:
       - run: node scripts/brand-smoke.cjs
       - run: node scripts/overlap-audit.cjs
       - run: node scripts/release-audit.cjs
+      - run: node scripts/design-review-index.cjs
       - run: node scripts/site-release.cjs
       - run: node scripts/offline-qa.cjs
       - name: Archive geometry quality reports
@@ -45,6 +47,7 @@ jobs:
             quality-reports/overlap-audit.json
             quality-reports/geometry-duplicates.json
             quality-reports/release-audit.json
+            quality-reports/design-review-index.json
           if-no-files-found: warn
       - uses: actions/upload-pages-artifact@v3
         with:
