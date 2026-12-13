@@ -84,3 +84,6 @@ Homepage must link directly to Material Studio. Import local static OBJ (explici
 
 ### D12.6 — Mesh formats and native BIM exchange
 STL and faced PLY import as one surface with explicit input units/axis; reject point clouds. Vertex colors and original material grouping are not represented in these formats. BIM Material JSON is a renderer-neutral material manifest, not RFA or a native Revit material library. Require explicit mapping, user review, transaction safety and a native desktop adapter before changing a Revit family. Preserve all native geometry and constraints. Test with actual Revit before claiming compatibility.
+
+### D13 — Family workspace and export guidance
+Use the shared responsive workspace on every released actual design. Preserve original IDs, event handlers, generator controls, approved references and downloads. Separate parameter controls, live preview, grouped exports, JSON restore and format-specific workflows. Instructions must match actual export capabilities and units; native RFA, certification and visual approval must never be inferred. Use neutral readable verification text and compact status panels instead of repeated colored warnings. Retain actual status and evidence. Test representative original exhibits, furniture and interior variants at 390/768/1440px, with no horizontal overflow and working exports.
