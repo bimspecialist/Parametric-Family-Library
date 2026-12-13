@@ -6,3 +6,5 @@ html[data-bs-theme=dark] .bs-modern-family{background:#0b1420;color:#e3edf8}html
 @media(max-width:600px){.bs-settings-panel{position:fixed;right:12px;top:72px;width:min(350px,calc(100vw - 24px));max-height:calc(100dvh - 90px)}.bs-settings{margin-left:auto}.bs-settings-panel .bs-languages{grid-template-columns:1fr}}
 
 html[data-bs-theme=light]:has(.workspace .editor) header small{color:#b7ccdc}html[data-bs-theme=light]:has(.workspace .editor) header strong{color:#eff7ff}.bs-settings-panel select{overflow:hidden;text-overflow:ellipsis}
+
+.bs-settings-reset{display:block;width:100%;margin:14px 0 0!important;min-height:36px;background:#19364d!important;color:#eff7ff!important;border:1px solid #49647a!important;border-radius:7px;font:600 13px system-ui,sans-serif;cursor:pointer}.bs-settings-reset:hover{border-color:#65caff!important}
