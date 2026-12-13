@@ -1,0 +1,7 @@
+/* Renderer-neutral manifest for a future desktop BIM adapter. No native RFA edits. */
+export function buildMaterialExchange(snapshot,assignments,normalize,bounds){
+ if(!snapshot?.parts?.length)throw Error('No model loaded');
+ const materials=[],components=[],byValue=new Map(),safeName=s=>String(s||'Material').slice(0,100);
+ for(const part of snapshot.parts){if(!Object.hasOwn(assignments,part.id))throw Error('Missing assignment '+part.id);const m=normalize(assignments[part.id]);const key=JSON.stringify(m);let id=byValue.get(key);if(!id){id='mat-'+(materials.length+1);byValue.set(key,id);materials.push({id,name:safeName(m.name),rgb:[1,3,5].map(i=>parseInt(m.color.slice(i,i+2),16)),appearance:m});}components.push({componentId:part.id,componentName:part.name,originalMaterial:part.mat,materialId:id,targetParameter:null,targetElementUniqueId:null});}
+ return {schema:'BIM-Specialist.MaterialExchange',version:1,model:{id:snapshot.id,title:snapshot.title||snapshot.id,sourceUnit:'mm',sourceUp:'Z',boundsMm:bounds(snapshot.parts),componentCount:components.length},materials,components,application:{mode:'manual-mapping-required',nativeRevitFamily:false,notes:['Component IDs are editor-local, not Revit element IDs.','A desktop adapter must explicitly map each target material parameter or element and validate it before editing.','Appearance settings and texture maps require conversion to supported native appearance assets.','No model geometry is contained in this manifest. Original RFA is not modified.']}};
+}
