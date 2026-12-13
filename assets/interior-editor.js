@@ -56,7 +56,7 @@
     byId('stats').textContent=visible.length+' parts / أجزاء · mm · Z-up';draw();
   }
   function rebuild(){model=interiorModel(type,{...suite,rake:dimensions.rake??suite.rake},dimensions);refresh();}
-  const selected=()=>partSelect.value==='all'?visible:visible.filter(p=>p.name===partSelect.value);
+  const selected=()=>{if(partSelect.value==='all')return visible;return visible.filter(p=>p.name===partSelect.value).map(p=>{const off=[0,1,2].map(i=>{let lo=Math.min(...p.v.map(v=>v[i])),hi=Math.max(...p.v.map(v=>v[i]));return i===2?lo:(lo+hi)/2});return {...p,v:p.v.map(v=>v.map((x,i)=>x-off[i]))}})};
   window.bimExportParts=()=>({id,selection:partSelect.value,parts:selected(),colors:colorMap()});
   window.bimExportMTL=()=>materials.map(k=>{
     const [name,,hex,,gloss,metallic,opacity=1]=finish(k),rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);

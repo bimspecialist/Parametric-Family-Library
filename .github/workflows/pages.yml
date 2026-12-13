@@ -32,6 +32,9 @@ jobs:
       - run: node scripts/interior-previews.cjs
       - run: node scripts/brand-smoke.cjs
       - run: node scripts/overlap-audit.cjs
+      - run: node scripts/release-audit.cjs
+      - run: node scripts/site-release.cjs
+      - run: node scripts/offline-qa.cjs
       - name: Archive geometry quality reports
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -40,10 +43,11 @@ jobs:
           path: |
             quality-reports/overlap-audit.json
             quality-reports/geometry-duplicates.json
+            quality-reports/release-audit.json
           if-no-files-found: warn
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
   deploy:
     needs: build
     runs-on: ubuntu-latest

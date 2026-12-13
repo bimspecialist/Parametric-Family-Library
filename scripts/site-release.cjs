@@ -1,0 +1,17 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{spawnSync}=require('node:child_process');
+const root=process.cwd(),stage=path.join(root,'_site'),catalog=JSON.parse(fs.readFileSync('families.json','utf8'));
+assert(catalog.length>=200);
+const groups=catalog.flatMap(f=>f.variants||[f]);assert.equal(new Set(groups.map(f=>f.id)).size,groups.length);
+fs.mkdirSync(stage,{recursive:true});
+for(const name of ['assets','families','previews','covers','artwork','quality-reports'])if(fs.existsSync(name))fs.cpSync(name,path.join(stage,name),{recursive:true});
+for(const name of ['index.html','families.json','.nojekyll'])if(fs.existsSync(name))fs.copyFileSync(name,path.join(stage,name));
+fs.writeFileSync(path.join(stage,'catalog-offline.js'),'window.BIM_OFFLINE_CATALOG='+JSON.stringify(catalog).replace(/</g,'\\u003c')+';\n');
+fs.writeFileSync(path.join(stage,'START-HERE.txt'),'BIM Specialist — Offline library\nExtract the entire ZIP to a folder. Open index.html in Chrome or Edge. Keep assets, families, covers, previews and artwork together.\nIf your browser restricts local files, open a terminal in this folder: python -m http.server 8000, then visit http://localhost:8000.\nModel exports are conceptual meshes, not native RFA files. Verify units, materials, host, clearance and installation in Revit before use.\n');
+for(const f of groups)for(const name of [f.url,f.preview])assert(fs.existsSync(path.join(stage,name)),name);
+for(const f of catalog)assert(fs.existsSync(path.join(stage,f.preview)),f.preview);
+fs.mkdirSync(path.join(stage,'downloads'),{recursive:true});
+const output=path.join(stage,'downloads','BIM-Specialist-Offline.zip');
+const contents=fs.readdirSync(stage).filter(n=>n!=='downloads');
+const run=spawnSync('zip',['-q','-r','-1',output,...contents],{cwd:stage,stdio:'inherit'});assert.equal(run.status,0,'ZIP build failed');
+assert.equal(spawnSync('unzip',['-tq',output],{stdio:'inherit'}).status,0,'ZIP integrity');
+console.log('Packaged '+groups.length+' model pages, '+catalog.length+' catalog cards, '+fs.statSync(output).size+' ZIP bytes');
