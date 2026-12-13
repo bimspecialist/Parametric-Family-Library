@@ -1,0 +1,24 @@
+name: Family workspace isolated QA
+on:
+  pull_request:
+    branches: [main]
+    paths: ['assets/site-language*.js','assets/site-language.css','index.html','scripts/site-language-qa.cjs','assets/family-workspace.js','assets/family-details.css','scripts/family-page-details*.cjs','scripts/family-workspace-browser-qa.cjs','.github/workflows/family-workspace-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: family-workspace-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/site-language-qa.cjs
+      - run: node scripts/family-workspace-browser-qa.cjs

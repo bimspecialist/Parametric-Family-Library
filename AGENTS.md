@@ -12,3 +12,9 @@ Core rules:
 - Before release, enrich every actual family/variant page with description, original reference versus actual cover, measured default mesh envelope, numeric control ranges and source/requirement status. Follow CATALOG-STANDARD.md (including Neufert); preserve references and separate REVIEW from PASS. Use the visual-review queue for repairs; never claim a match based on filenames, technical checks or automatically generated covers.
 
 - Facility tags are suggested uses, not regulatory approval; prefer reviewed explicit multi-value metadata. Material Studio must open the actual edited full visible assembly, preserve its geometry and source units, expose independent per-component assignments, identify procedural/custom textures and document export limits. No claim of renderer parity, native Revit materials, or verified product performance.
+
+- Follow D13 shared family workspace and format-specific guidance. Keep original generator event handlers and verification evidence; no decorative warning banners or misleading export claims.
+
+- D14: All pages use fixed LTR layout, with independent EN/AR/ZH-Hans/ES primary and optional secondary languages; preserve original technical information and file identifiers. Extend the curated translation dictionary as new controls and families are added.
+
+- D15: one settings gear, fixed LTR, language pair, theme and length preference. mm canonical geometry; never rescale geometry on preference change. Convert only explicit length parameters and keep export-specific units unchanged.
