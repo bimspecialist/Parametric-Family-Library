@@ -719,6 +719,7 @@ function buildReferenceFurniture(id, p, g, familyType) {
   }
   function waveBench(){
     const modules=p.count, sculpted=id==='sculptural-landmark-bench';
+    const first=g.out.length;
     const ribCount=Math.max(5,Math.round(w/modules/29)), moduleWidth=w/modules;
     function elevation(u,v){
       const crest=sculpted?.18+.58*Math.exp(-((u-.55)**2)/.014)+.23*Math.exp(-((u-.21)**2)/.005)+.18*Math.exp(-((u-.92)**2)/.004):
@@ -760,6 +761,14 @@ function buildReferenceFurniture(id, p, g, familyType) {
         }
         sweep('Timber_rib_'+m+'_'+i,sections,'main');
       }
+    }
+    // For the sculptural bench only, make the actual finished envelope equal
+    // the advertised overall dimensions while preserving seat datum and shape.
+    if(sculpted){
+      const parts=g.out.slice(first),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+      for(const o of parts)for(const v of o.v)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],v[k]);hi[k]=Math.max(hi[k],v[k]);}
+      const sx=w/(hi[0]-lo[0]),sy=d/(hi[1]-lo[1]),sz=(h-s)/(hi[2]-s);
+      for(const o of parts)for(const v of o.v){v[0]=(v[0]-(hi[0]+lo[0])/2)*sx;v[1]=(v[1]-(hi[1]+lo[1])/2)*sy;if(v[2]>s)v[2]=s+(v[2]-s)*sz;}
     }
   }
   function media(){
