@@ -16,7 +16,7 @@ function snapshot(){
 function launch(){
  let data;try{data=snapshot()}catch(e){alert(e.message);return}
  const token=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16)).join('-'),origin=location.protocol==='file:'?'*':location.origin;
- const url=new URL('../../material-studio.html',location.href);url.hash=token;if(window.BIMLanguage){url.searchParams.set('lang',BIMLanguage.preferences.primary);url.searchParams.set('lang2',BIMLanguage.preferences.secondary);}
+ const url=new URL('../../material-studio.html',location.href);url.hash=token;if(window.BIMLanguage){url.searchParams.set('lang',BIMLanguage.preferences.primary);url.searchParams.set('lang2',BIMLanguage.preferences.secondary);}if(window.BIMSettings){url.searchParams.set('unit',BIMSettings.preferences.unit);url.searchParams.set('theme',BIMSettings.preferences.theme);}
  let child;const receive=e=>{if(e.source!==child||e.data?.type!=='bim-material-ready'||e.data?.token!==token||(origin!=='*'&&e.origin!==origin))return;child.postMessage({type:'bim-material-snapshot',token,data},origin);window.removeEventListener('message',receive);clearTimeout(timer)};
  window.addEventListener('message',receive);child=window.open(url.href,'_blank');if(!child){window.removeEventListener('message',receive);alert('Allow pop-ups to open Material Studio.');return}
  const timer=setTimeout(()=>window.removeEventListener('message',receive),60000);
