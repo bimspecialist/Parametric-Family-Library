@@ -2,3 +2,5 @@
 .studio-lighting{padding:10px;border:1px solid var(--border);border-radius:8px;margin:8px 0}.studio-lighting summary{cursor:pointer;font-weight:650}.lighting-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;align-items:end}.lighting-grid input[type=file]{font-size:11px}.lighting-grid input[type=checkbox]{width:auto}.lighting-grid button{min-height:36px}@media(max-width:420px){.lighting-grid{grid-template-columns:1fr}}
 
 #sample-mode[aria-pressed=true]{background:#087eaa;border-color:#70d8ff;color:white}#texture-info{min-height:2.4em}
+
+.material-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}.material-actions button{font-size:12px}#material-clipboard{overflow-wrap:anywhere}

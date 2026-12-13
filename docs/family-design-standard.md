@@ -72,3 +72,6 @@ Maintain millimetre source geometry unchanged. Validate UV scale, rotation and o
 
 ### D12.2 — Resolution and material sample
 Default texture resolution remains 512 for editing; user may choose 1024, 2048 or 4096 per material, constrained by GPU capabilities. Procedural textures are not scanned images; input images cannot gain genuine detail by scaling. The selected material sample uses the same PBR material in a separate preview scene; it is not part of the family mesh or GLB. Verify material resolution roundtrip and unchanged original mesh. Pause redundant GPU draws and release unused material/texture resources; do not claim benchmark improvements before measurement.
+
+### D12.3 — Material editing history and optical controls
+Keep at most 30 material transactions per model; grouped slider updates, undo/redo, scoped copy/paste and original-material restoration must not change mesh coordinates, assembly parts, mounting or geometry. Clear undo/redo on model replacement; clipboard is session-only. Optical thickness, absorption and sheen are visualization parameters, not verified glass thickness or product characteristics. Convert optical millimetres to renderer metres; zero absorption distance means disabled. Verify GLB-supported properties separately; no certification or ray-tracing claim.
