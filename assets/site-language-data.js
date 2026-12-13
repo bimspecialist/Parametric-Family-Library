@@ -5,3 +5,13 @@ window.BIM_LANGUAGE_ROWS.push(
  ["Open a family and click Material Studio, or load a saved project.","افتح فملي واختر محرر الخامات، أو افتح مشروعًا محفوظًا.","打开族并点击材质工作室，或加载已保存的项目。","Abre una familia y selecciona Material Studio o carga un proyecto guardado."],
  ["No matching materials.","لا توجد خامات مطابقة.","没有匹配的材质。","No hay materiales coincidentes."]
 );
+
+window.BIM_LANGUAGE_ROWS.push(
+ ["Sky","سماء","天空","Cielo"],["Midnight","منتصف الليل","午夜","Medianoche"],["Lagoon","فيروزي","碧湖","Laguna"],["Dune","رمال","沙丘","Duna"],["Iris","بنفسجي","鸢尾","Iris"],
+ ["OBJ material file (optional)","ملف خامات OBJ (اختياري)","OBJ 材质文件（可选）","Archivo de material OBJ (opcional)"],
+ ["OBJ/STL/PLY units","وحدات OBJ/STL/PLY","OBJ/STL/PLY 单位","Unidades OBJ/STL/PLY"],
+ ["OBJ/STL/PLY up axis","المحور الرأسي OBJ/STL/PLY","OBJ/STL/PLY 向上轴","Eje vertical OBJ/STL/PLY"],
+ ["Revit workflow","خطوات Revit","Revit 工作流","Flujo de Revit"],
+ ["BIM Material JSON","ملف خامات BIM JSON","BIM 材质 JSON","Material BIM JSON"],
+ ["Load a family to preview the actual model.","افتح فملي أو استورد مجسمًا لمعاينته هنا.","加载族或导入模型进行预览。","Abre una familia o importa un modelo para verlo aquí."]
+);
