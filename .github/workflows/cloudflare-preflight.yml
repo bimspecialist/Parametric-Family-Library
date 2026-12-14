@@ -50,6 +50,31 @@ jobs:
         run: |
           test -f _site/custom-family.html
           grep -q 'href="custom-family.html"' _site/index.html
+      - name: Prepare AdSense ownership verification (no ad script)
+        run: node scripts/cloudflare-commercial-stage.cjs _site verify
+      - name: Upload and verify the full offline ZIP in private R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
+          AWS_RESPONSE_CHECKSUM_VALIDATION: WHEN_REQUIRED
+        run: |
+          set -euo pipefail
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::R2 storage credentials are not configured; archive and deployment remain untouched."
+            exit 1
+          fi
+          ZIP="_site/downloads/BIM-Specialist-Offline.zip"
+          SHA="$(sha256sum "$ZIP" | cut -d' ' -f1)"
+          KEY="offline/$SHA.zip"
+          URI="s3://bim-specialist-offline/$KEY"
+          ENDPOINT="https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp "$ZIP" "$URI" --endpoint-url "$ENDPOINT" --content-type application/zip --only-show-errors
+          aws s3 cp "$URI" "$RUNNER_TEMP/r2-roundtrip.zip" --endpoint-url "$ENDPOINT" --only-show-errors
+          test "$(sha256sum "$RUNNER_TEMP/r2-roundtrip.zip" | cut -d' ' -f1)" = "$SHA"
+          node scripts/cloudflare-commercial-stage.cjs _site r2 "$KEY"
       - name: Check Cloudflare asset limits
         run: |
           set -o pipefail
