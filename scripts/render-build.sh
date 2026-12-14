@@ -34,3 +34,5 @@ assert(!fs.existsSync(path.join(base,'downloads','BIM-Specialist-Offline.zip')),
 assert(!fs.existsSync(path.join(base,'_worker.js')),'Cloudflare runtime must not be published');
 console.log('PASS Render staged catalog, links, static assets, AdSense metadata and external offline download.');
 JS
+
+node scripts/render-public-pages.cjs _site
