@@ -318,3 +318,6 @@ html:has(.bs-material-dialog[open]){overflow:hidden}
 }
 .bs-scientific-studio #presets{grid-auto-rows:max-content;align-content:start}
 .bs-scientific-studio #presets .swatch-sphere{flex-shrink:0}
+header .bs-space-link{color:var(--ice)!important;font-weight:700;text-decoration:none;padding:10px 13px;border:1px solid #ffffff55;border-radius:10px;font-size:14px;white-space:nowrap}
+header .bs-space-link:hover{background:#ffffff1a}
+@media(max-width:800px){html[data-palette] body>header:has(.bs-space-link){flex-wrap:wrap;gap:6px}header .bs-space-link{padding:8px;font-size:12px}}

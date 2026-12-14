@@ -200,6 +200,11 @@ function setup(){
  document.addEventListener('bim-language-change',()=>motionState(off));
 }
 function start(){
+ const studio=$('studio-link'),head=document.querySelector('header.studio-header');
+ if(studio||head){
+  const link=make('a','bs-space-link');link.href='space-studio.html';link.textContent='Space Studio';
+  if(studio)studio.after(link);else head.querySelector('div').after(link);
+ }
  if($('bs-wave'))decorateCatalog();
  else if(document.body.classList.contains('bs-scientific-studio'))decorateStudio();
  else {
