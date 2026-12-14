@@ -52,6 +52,7 @@ jobs:
           grep -q 'href="custom-family.html"' _site/index.html
       - name: Check Cloudflare asset limits
         run: |
+          set -o pipefail
           node scripts/cloudflare-preflight.cjs _site | tee cloudflare-preflight.json
       - name: Archive preflight report
         if: always()
