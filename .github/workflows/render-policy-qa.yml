@@ -1,0 +1,53 @@
+name: Render policy release QA
+on:
+  push:
+    branches: ['commercial/render-library']
+    paths: ['.github/workflows/render-policy-qa.yml','scripts/render-public-pages.cjs','scripts/render-build.sh']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: render-policy-qa
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/render-public-pages.cjs
+      - run: bash scripts/render-build.sh
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify public policy navigation and language settings
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
+          (async()=>{
+            const server=spawn('python3',['-m','http.server','8123','--bind','127.0.0.1','--directory','_site'],{stdio:'ignore'});
+            let browser;
+            try{
+              for(let i=0;i<30;i++){try{if((await fetch('http://127.0.0.1:8123/')).ok)break;}catch{}await new Promise(r=>setTimeout(r,300));}
+              browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+              const p=await browser.newPage({viewport:{width:1280,height:800}});
+              await p.goto('http://127.0.0.1:8123/');
+              await p.waitForSelector('#grid .card');
+              assert(await p.locator('.bs-policy-nav a[href="privacy.html"]').isVisible());
+              assert((await p.locator('#offline').getAttribute('href')).includes('/releases/download/'));
+              await p.locator('.bs-policy-nav a[href="privacy.html"]').click();
+              await p.waitForURL(/privacy\.html/);
+              for(const l of ['ar','zh','es','en']){await p.selectOption('#primary-language',l);assert(await p.locator('[data-policy-language="'+l+'"]').isVisible());assert.equal(await p.locator('html').getAttribute('dir'),'ltr');}
+              await p.selectOption('#secondary-language','ar');assert(await p.locator('[data-policy-language="ar"]').isVisible());
+              for(const file of ['about.html','contact.html','terms.html','custom-family.html','material-studio.html']){
+                const r=await p.goto('http://127.0.0.1:8123/'+file);assert.equal(r.status(),200);assert(await p.locator('.bs-policy-nav').count());}
+              await p.setViewportSize({width:390,height:844});
+              await p.goto('http://127.0.0.1:8123/privacy.html?lang=ar');assert(await p.locator('[data-policy-language="ar"]').isVisible());
+              assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+              assert((await (await fetch('http://127.0.0.1:8123/ads.txt')).text()).includes('pub-5386218928692257'));
+              console.log('PASS: homepage catalog, external offline download, four policy pages, multilingual navigation and mobile layout');
+            }finally{await browser?.close();server.kill();}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
