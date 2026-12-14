@@ -3,6 +3,8 @@
 ## Scope
 This is a design and QA checklist, not evidence of 100 human reviewers or completed engineering certification. The existing catalog is generic parametric web generators; do not advertise native RFA, verified Revit connectors, photometry, structural capacity or code compliance without evidence.
 
+See [D17 website acceptance](docs/website-acceptance.md) for rendering, navigation and release checks. Keep design references in review data. Do not generate a sources panel or link on family pages.
+
 ## Catalog contract
 Keep id, title, ar, category, url, preview immutable where practical. Use a unique stable library code (default BS-<uppercase id>), not a manufacturer part number. Set discipline explicitly for new families: Architecture, Structural, Interior Design, Electrical, Mechanical, HVAC, Plumbing, Piping, Fire Protection, Lighting, Landscape, Infrastructure, ELV & ICT, Special Equipment, Generic Models. Unknown records must be visible as Unclassified until reviewed. Existing category fallback is maintained for compatibility. Primary discipline is a navigation label, not necessarily the native Revit category.
 
@@ -18,7 +20,7 @@ For every applicable dimensional decision:
 - Record the edition, year, page or figure, parameter name, value, unit, applicability, verification date and any justified deviation. Suggested per-family structured metadata: designReferences (array of source/edition/year/page/figure/parameter/value/unit/status/notes objects). Use NOT VERIFIED if the relevant pages are unavailable, NOT APPLICABLE if the reference does not cover the family, and VERIFIED only after checking the actual source.
 - Convert units consistently to millimetres where appropriate, distinguish model dimensions from clearance envelopes, test minimum/default/maximum and invalid inputs, and ensure the actual geometry and dimension drawings agree.
 - Prioritize legally applicable local regulations (including Saudi Building Code for Saudi projects where applicable), accessibility, fire/life safety and project specifications; resolve conflicts explicitly using the governing requirement and document the reason. Manufacturer technical documents govern product-specific data. Neufert is a design reference, not a building code or substitute for engineering calculations.
-- Cite the bibliographic reference and verified page/figure in the family technical information or QA record. Produce original drawings and geometry; do not publish scanned pages, copied illustrations or substantial tables from the book.
+- Cite the bibliographic reference and verified page/figure in the QA record only. Produce original drawings and geometry; do not publish scanned pages, copied illustrations or substantial tables from the book.
 - Do not certify any existing family as Neufert-compliant until its actual dimensions and geometry have been checked against the relevant source. Integrate these checks into existing review items 3, 4, 9, 10, 13, 34, 49, 50, 71–75 and 77 as applicable; the existing 100-point checklist remains intact.
 
 ## 100-point multidisciplinary review matrix
@@ -121,7 +123,7 @@ Each numbered item is an acceptance check, not a completed test. Mark PASS/FAIL/
 87. Empty results explained
 88. Keyboard navigation
 89. Mobile layout
-90. RTL direction
+90. Fixed LTR page layout with local RTL for Arabic text
 ### Performance, release and security
 91. Pagination correct
 92. Lazy image loading

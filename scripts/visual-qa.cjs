@@ -23,6 +23,10 @@ const url=f=>pathToFileURL(path.join(root,f)).href;
    assert.equal(await p.locator('.bs-chip').count(),5);
    assert.equal(await p.locator('#lang-primary option').count(),4);
    assert.equal(await p.locator('.bs-brand-return').count(),0);
+   if(file==='index.html'||file==='material-studio.html'){
+    assert.equal(await p.locator('header a[href*="space-studio.html"]').count(),1);
+    for(const flag of ['🇬🇧','🇸🇦','🇨🇳','🇪🇸'])assert((await p.locator('#lang-primary').textContent()).includes(flag),flag);
+   }
    for(const [width,palette] of [[320,'dark'],[390,'dune'],[768,'lagoon'],[1024,'iris'],[1440,'light']]){
     await p.setViewportSize({width,height:920});
     const state=await p.evaluate(palette=>{
@@ -30,10 +34,26 @@ const url=f=>pathToFileURL(path.join(root,f)).href;
       return [document.documentElement.dataset.palette,document.documentElement.scrollWidth];
     },palette);
     assert.deepEqual(state,[palette,width],file+' '+state);
+    if(file==='index.html'){
+     assert.equal(await p.locator('iframe, .bs-stage, canvas, model-viewer').count(),0,'Homepage must stay static at '+width);
+    }
    }
    if(file==='index.html'){
     assert(await p.locator('#disciplines .bs-symbol').count()>=6);
     assert.equal(await p.locator('iframe, .bs-stage, canvas').count(),0);
+    await p.setViewportSize({width:1778,height:910});
+    await p.waitForSelector('#grid .thumb img');
+    const layout=await p.evaluate(()=>{
+     const rect=s=>document.querySelector(s).getBoundingClientRect();
+     const first=rect('#grid .thumb');
+     return {width:rect('main').width,top:first.top,
+      columns:[...document.querySelectorAll('#grid .thumb')].filter(e=>Math.abs(e.getBoundingClientRect().top-first.top)<2).length,
+      badge:getComputedStyle(document.querySelector('#grid .thumb a'),'::after').content};
+    });
+    const diagnostic=JSON.stringify(layout);
+    assert(layout.width>=1778*.9&&layout.columns>=4&&layout.top<305,diagnostic);
+    assert(!/3D/i.test(layout.badge),diagnostic);
+    assert((await p.locator('#disciplines img.bs-mini').count())>0,'Missing filter thumbnails');
     const card=p.locator('#grid .thumb a').first();
     const target=await card.evaluate(a=>new URL(a.href).pathname);
     await card.click();
