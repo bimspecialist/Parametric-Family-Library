@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const codes=['en','ar','zh','es'],native={en:'English',ar:'العربية',zh:'简体中文',es:'Español'},rows=window.BIM_LANGUAGE_ROWS||[],map=new Map(),reverse=new Map();
+const codes=['en','ar','zh','es'],native={en:'🇬🇧 English',ar:'🇸🇦 العربية',zh:'🇨🇳 简体中文',es:'🇪🇸 Español'},rows=window.BIM_LANGUAGE_ROWS||[],map=new Map(),reverse=new Map();
 for(const row of rows){if(!Array.isArray(row)||row.length!==4)continue;const [en,ar,zh,es]=row;map.set(en.trim(),{en,ar,zh,es});if(ar)reverse.set(ar.trim(),en.trim());}
 let pref={primary:'en',secondary:''};try{const saved=JSON.parse(localStorage.getItem('bim-site-language-v2')||'null');if(saved)pref={...pref,...saved}}catch{}
 const query=new URLSearchParams(location.search);if(query.has('lang'))pref.primary=query.get('lang');if(query.has('lang2'))pref.secondary=query.get('lang2');

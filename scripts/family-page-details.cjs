@@ -23,7 +23,13 @@ function render(f,record,audit,desc,revision){
 }
 function enrich(html,section){
  assert(!html.includes('id="bs-family-details"'),'Already enriched');
- const css='<link rel="stylesheet" href="../../assets/family-details.css"><link rel="stylesheet" href="../../assets/site-language.css"><script src="../../assets/site-language-data.js" defer></script><script src="../../assets/site-language.js" defer></script><script src="../../assets/site-settings.js" defer></script>';section+='<script src="../../assets/material-bridge.js" defer></script><script src="../../assets/family-workspace.js" defer></script><script src="../../assets/family-units.js" defer></script><script src="../../assets/site-language-mount.js" defer></script>';
+ // Both the main generators and interior variants use the brand as their single home link.
+ html=html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,header=>{
+   const trimmed=header.replace(/<a\b[^>]*class="bs-brand-return"[^>]*>[\s\S]*?<\/a>/gi,'');
+   if(trimmed.includes('class="bs-brand-home"'))return trimmed;
+   return trimmed.replace(/<img\b[^>]*brand-logo\.webp[^>]*>/i,img=>'<a class="bs-brand-home" href="../../index.html" aria-label="BIM Specialist · Library">'+img+'</a>');
+ });
+ const css='<link rel="stylesheet" href="../../assets/family-details.css"><link rel="stylesheet" href="../../assets/site-language.css"><link rel="stylesheet" href="../../assets/visual.css"><script defer src="../../assets/visual.js"></script><script src="../../assets/site-language-data.js" defer></script><script src="../../assets/site-language.js" defer></script><script src="../../assets/site-settings.js" defer></script>';section+='<script src="../../assets/material-bridge.js" defer></script><script src="../../assets/family-workspace.js" defer></script><script src="../../assets/family-units.js" defer></script><script src="../../assets/site-language-mount.js" defer></script>';
  if(/<\/head>/i.test(html))html=html.replace(/<\/head>/i,css+'</head>');
  else if(/<header\b/i.test(html))html=html.replace(/<header\b/i,css+'<header');
  else throw Error('Page header missing');
