@@ -1,3 +1,4 @@
+import {patternCanvas} from './material-pattern.js';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -56,10 +57,6 @@ function init(){
 }
 function renderCurrent(){renderer.render(sampleMode?sampleScene:scene,sampleMode?sampleCamera:camera)}
 function resize(){if(!renderer)return;const w=$('view').clientWidth,h=$('view').clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(sampleCamera){sampleCamera.aspect=w/h;sampleCamera.updateProjectionMatrix();}invalidate();}
-function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};}
-function patternCanvas(pattern,normal=false,size=128){const n=size,c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d'),im=ctx.createImageData(n,n),rnd=random(8731),height=new Float32Array(n*n);const clamp=x=>Math.max(0,Math.min(1,x));for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n,v=y/n,noise=rnd()-.5;let h=.83;switch(pattern){case'wood':h=.77+.15*Math.sin(55*u+2*Math.sin(v*7)+.8*Math.sin(v*24))+.05*Math.sin(151*u+v*3)+noise*.05;break;case'stone':h=.87-.38*Math.pow(Math.max(0,Math.sin(14*(u+v)+2*Math.sin(12*v)+1.4*Math.sin(9*u))),17)+noise*.06;break;case'concrete':h=.82+noise*.23+.04*Math.sin(u*35)*Math.cos(v*47);break;case'fabric':h=.79+.09*Math.cos(u*256*Math.PI)*Math.cos(v*256*Math.PI)+noise*.08;break;case'metal':h=.85+.09*Math.sin(v*768*Math.PI)+noise*.055;break;case'tiles':h=(u*4%1<.025||v*4%1<.025)?.46:.94+noise*.025;break;}height[y*n+x]=clamp(h);}
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,p=i*4;if(normal){const h=(a,b)=>height[((b+n)%n)*n+(a+n)%n],dx=(h(x+1,y)-h(x-1,y))*.8*n/512,dy=(h(x,y+1)-h(x,y-1))*.8*n/512,len=Math.hypot(dx,dy,1);im.data[p]=Math.round((-.5*dx/len+.5)*255);im.data[p+1]=Math.round((-.5*dy/len+.5)*255);im.data[p+2]=Math.round((.5/len+.5)*255);}else im.data[p]=im.data[p+1]=im.data[p+2]=Math.round(height[i]*255);im.data[p+3]=255;}
- ctx.putImageData(im,0,0);return c;}
 function sourceCanvas(pattern,normal,size){const k=[pattern,normal,size].join('|');if(sourceCanvases.has(k)){const item=sourceCanvases.get(k);sourceCanvases.delete(k);sourceCanvases.set(k,item);return item;}const canvas=patternCanvas(pattern,normal,size);while(sourceCanvases.size&&canvasPixels+size*size>canvasBudget){const first=sourceCanvases.keys().next().value;const item=sourceCanvases.get(first);canvasPixels-=item.width*item.height;sourceCanvases.delete(first);}sourceCanvases.set(k,canvas);canvasPixels+=size*size;return canvas;}
 function textureFor(m,key){
  const src=m.maps[key],procedural=!src&&m.pattern!=='solid'&&(key==='base'||key==='normal');if(!src&&!procedural)return null;
@@ -105,8 +102,53 @@ $('copy-material').onclick=()=>{if(!snapshot||!selected||exporting)return;copied
 $('paste-material').onclick=()=>{if(!copiedMaterial||!selected||exporting)return;apply(copiedMaterial,true);choose(selected);status('Material pasted to the selected scope.');};
 $('scope').onchange=()=>{applyRequest++;materialHistory.endGroup();};
 document.addEventListener('keydown',e=>{if(!snapshot||exporting||e.altKey||!(e.ctrlKey||e.metaKey)||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)||e.target?.isContentEditable)return;const key=e.key.toLowerCase();if(key==='z'||key==='y'){e.preventDefault();restoreHistory(key==='y'||e.shiftKey?'redo':'undo');}});
-function renderPresets(){const types=[...new Set([...bundled,...presets,...custom].map(p=>p.category))],cat=$('material-category').value;$('material-category').replaceChildren(new Option('All categories',''),...types.map(x=>new Option(x,x)));$('material-category').value=types.includes(cat)?cat:'';
- const q=$('material-search').value.trim().toLowerCase();$('presets').replaceChildren();const origin=$('material-origin').value;for(const p of [...bundled,...presets,...custom].filter(p=>(!origin||(origin==='licensed'?Boolean(p.pack):origin==='custom'?custom.includes(p):!p.pack&&!custom.includes(p)))&&(!cat||p.category===cat)&&[p.name,p.category,p.pattern,p.technique||'',p.pack||'',p.source?.provider||'',p.source?.license||''].join(' ').toLowerCase().includes(q))){const b=document.createElement('button');b.type='button';b.className='swatch';let sw;if(p.pack){b.dataset.pack=p.pack;sw=document.createElement('img');sw.src='assets/material-bundled/'+p.pack+'.jpg';sw.alt='';sw.loading='lazy';}else if(p.maps?.base){sw=document.createElement('img');sw.src=p.maps.base;sw.alt='';sw.loading='lazy';}else{sw=patternCanvas(p.pattern);const ctx=sw.getContext('2d');ctx.globalCompositeOperation='multiply';ctx.fillStyle=p.color;ctx.fillRect(0,0,sw.width,sw.height);}const label=document.createElement('span');label.textContent=p.name;const preview=document.createElement('div');preview.className='swatch-sphere';preview.append(sw);const source=document.createElement('small');source.textContent=p.pack?'CC0 · '+p.technique:p.source?.provider|| (p.maps?.base?'Custom map':'Procedural');b.title=p.name+' · '+source.textContent+' · illustrative thumbnail';b.append(preview,label,source);sw.draggable=false;b.draggable=true;b.ondragstart=e=>{if(!snapshot||exporting){e.preventDefault();return;}draggedPreset=p;e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',p.name);};b.ondragend=()=>{draggedPreset=null;$('drop-hint').hidden=true;};b.onclick=()=>applyPreset(p,selected);$('presets').append(b)}
+const materialTerms=new Map(Object.entries({
+ Wood:'خشب أخشاب اخشاب',Fabric:'قماش أقمشة اقمشة نسيج',Concrete:'خرسانة خرسانه اسمنت',
+ Stone:'حجر صخر',Tiles:'بلاط سيراميك',Ceramic:'سيراميك',Metal:'معدن معادن معدني',
+ Paving:'رصف أرضيات خارجية',Landscape:'تنسيق موقع',Masonry:'طوب قرميد',Leather:'جلد',
+ Glass:'زجاج',Plastic:'بلاستيك',Paint:'دهان طلاء',Lighting:'إضاءة اضاءة',Plaster:'جص لياسة'
+}));
+function matchesFinish(p,q){
+ const key=p.pack||'';
+ const words=[p.name,p.category,p.pattern,p.technique,key,p.source?.provider,p.source?.license,
+  materialTerms.get(p.category),/^WoodFloor/.test(key)?'باركيه خشبي parquet flooring':'',
+  /marble/i.test(p.name)?'رخام':'',key.startsWith('Grass')?'عشب نجيلة':'',
+  key.startsWith('Gravel')?'حصى':'',key.startsWith('Asphalt')?'أسفلت اسفلت':'',
+  /mosaic/i.test(p.name)?'فسيفساء موزاييك':''].join(' ').toLowerCase();
+ return q.every(term=>words.includes(term));
+}
+function renderPresets(){
+ const origin=$('material-origin').value,cat=$('material-category').value;
+ const list=origin==='licensed'?bundled:origin==='custom'?custom:origin==='procedural'?presets:[...bundled,...presets,...custom];
+ const types=[...new Set(list.map(p=>p.category))];
+ const category=$('material-category');
+ category.replaceChildren(new Option('All categories',''),...types.map(x=>new Option(x+' ('+list.filter(p=>p.category===x).length+')',x)));
+ category.value=types.includes(cat)?cat:'';
+ const q=$('material-search').value.trim().toLowerCase().split(/\s+/);
+ $('presets').replaceChildren();
+ for(const p of list.filter(p=>(!category.value||p.category===category.value)&&matchesFinish(p,q))){const b=document.createElement('button');b.type='button';b.className='swatch';let sw;
+ const index=presets.indexOf(p),id=p.pack||(index>=0?'preset-'+index:'');
+ if(p.pack)b.dataset.pack=p.pack;
+ if(id||p.maps?.base){
+  sw=document.createElement('img');sw.alt='';sw.loading='lazy';
+  sw.src=id?'assets/material-bundled/'+id+'-sphere.webp':p.maps.base;
+  if(id)b.classList.add('baked');
+ }else{
+  sw=patternCanvas(p.pattern);const ctx=sw.getContext('2d');
+  ctx.globalCompositeOperation='multiply';ctx.fillStyle=p.color;ctx.fillRect(0,0,sw.width,sw.height);
+ }
+ const label=document.createElement('span');label.textContent=p.name;const preview=document.createElement('div');preview.className='swatch-sphere';preview.append(sw);const source=document.createElement('small');source.textContent=p.pack?'CC0 · '+p.technique:p.source?.provider|| (p.maps?.base?'Custom map':'Procedural');b.title=p.name+' · '+source.textContent+' · illustrative thumbnail';b.append(preview,label,source);sw.draggable=false;b.draggable=true;b.ondragstart=e=>{if(!snapshot||exporting){e.preventDefault();return;}draggedPreset=p;e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',p.name);};b.ondragend=()=>{draggedPreset=null;$('drop-hint').hidden=true;};b.onclick=()=>{
+  if(snapshot)return applyPreset(p,selected);
+  const holder=$('empty').querySelector('.bs-samples');
+  if(!holder)return;
+  const large=sw.cloneNode(false);
+  if(large.tagName==='CANVAS')large.getContext('2d').drawImage(sw,0,0);
+  else {large.loading='eager';large.alt=p.name}
+  const caption=document.createElement('strong');caption.textContent=p.name;
+  holder.classList.add('single-finish');holder.replaceChildren(large,caption);
+  $('presets').querySelectorAll('[aria-current]').forEach(el=>el.removeAttribute('aria-current'));
+  b.setAttribute('aria-current','true');
+ };$('presets').append(b)}
  if(!$('presets').childElementCount){
    const empty=document.createElement('p');
    empty.setAttribute('role','status');
