@@ -297,3 +297,24 @@ body:has(.bs-rail) .bs-results{margin:0}
 .bs-rail #discipline-panel #disciplines button .bs-mini{transition:transform .3s}
 .bs-embedded .bs-preview-panel canvas{min-height:0!important}
 .bs-embedded .bs-preview-panel>label{max-width:90%;box-sizing:border-box}
+
+/* Expanded material browser reuses the filtered library and selection handlers. */
+.bs-gallery-open{width:100%;margin-bottom:10px}
+.bs-material-dialog{width:min(1420px,95vw);height:90dvh;max-height:94dvh;box-sizing:border-box;background:var(--paper);color:var(--fg);border:1px solid var(--edge);border-radius:18px;padding:clamp(12px,2vw,26px);overflow:hidden}
+.bs-material-dialog[open]{display:flex;flex-direction:column;gap:14px}
+.bs-material-dialog::backdrop{background:#020914bb;backdrop-filter:blur(5px)}
+.bs-gallery-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:21px}
+.bs-gallery-filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;align-items:end}
+.bs-gallery-filters :is(input,select,label){margin:0;min-width:0;width:100%}
+.bs-material-dialog #presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(176px,100%),1fr));align-content:start;gap:12px;flex:1;min-height:0;max-height:none;margin:0;padding:4px;overflow:auto}
+html[data-palette] .bs-scientific-studio .bs-material-dialog .swatch{background:var(--surface)!important;padding:14px 8px;gap:7px;font-size:14px;border-radius:12px}
+.bs-material-dialog .swatch small{font-size:12px}
+.bs-material-dialog .baked .swatch-sphere{width:min(94%,192px)}
+html:has(.bs-material-dialog[open]){overflow:hidden}
+@media(max-width:700px){
+ .bs-gallery-filters{grid-template-columns:1fr 1fr;gap:6px}
+ .bs-gallery-filters input{grid-column:1/-1}
+ .bs-material-dialog #presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+}
+.bs-scientific-studio #presets{grid-auto-rows:max-content;align-content:start}
+.bs-scientific-studio #presets .swatch-sphere{flex-shrink:0}

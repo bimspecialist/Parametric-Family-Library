@@ -95,7 +95,35 @@ function decorateCatalog(){
  const row=make('div','bs-results');$('status').before(row);row.append($('status'),group);
  $('studio-link').prepend(icon('paint'));desk();
 }
+function materialGallery(){
+ const library=document.querySelector('.workspace>.library'),grid=$('presets');
+ const launch=make('button','bs-gallery-open'),dialog=make('dialog','bs-material-dialog');
+ const close=make('button','bs-gallery-close'),bar=make('div','bs-gallery-head');
+ const title=make('strong','bs-gallery-title'),filters=make('div','bs-gallery-filters');
+ const fields=[$('material-search'),$('material-category'),$('material-origin').closest('label'),grid];
+ const marks=fields.map(field=>{const mark=document.createComment('library');field.before(mark);return mark});
+ launch.type=close.type='button';launch.setAttribute('aria-haspopup','dialog');
+ title.id='bs-gallery-title';dialog.setAttribute('aria-labelledby',title.id);
+ library.querySelector('h2').after(launch);bar.append(title,close);dialog.append(bar,filters);
+ document.querySelector('main').append(dialog);
+ const refresh=()=>{
+  const count=grid.querySelectorAll('.swatch').length;
+  launch.textContent=text('View gallery','عرض المعرض','查看图库','Ver galería')+' ('+count+')';
+  title.textContent=text('Materials','الخامات','材质','Materiales')+' · '+count;
+  close.textContent=text('Close','إغلاق','关闭','Cerrar')+' ×';
+ };
+ refresh();new MutationObserver(refresh).observe(grid,{childList:true});
+ document.addEventListener('bim-language-change',refresh);
+ launch.onclick=()=>{
+  filters.append(...fields.slice(0,3));dialog.append(grid);dialog.showModal();
+  grid.scrollTop=0;close.focus();
+ };
+ dialog.onclose=()=>{fields.forEach((field,i)=>marks[i].after(field));launch.focus()};
+ close.onclick=()=>dialog.close();
+ grid.addEventListener('click',e=>{if(dialog.open&&e.target.closest('.swatch'))dialog.close()});
+}
 function decorateStudio(){
+ materialGallery();
  const header=document.querySelector('.studio-header');
  header.querySelector('.studio-nav')?.remove();
  const toolbar=document.querySelector('.studio-toolbar');
