@@ -1,0 +1,45 @@
+name: Prepare pinned Render distribution
+on:
+  push:
+    branches: ['commercial/render-library']
+    paths: ['.github/workflows/render-distribution.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: render-pinned-distribution
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: bimspecialist/Parametric-Family-Library
+      TAG: render-library-2026-12-14-3480280
+      SHA: a36bbc427969d36812899f4d4d08ada6a940623265fedd7dbfb0482d75fc459b
+      SOURCE: https://8886667a.bim-specialist-family-library.pages.dev/downloads/BIM-Specialist-Offline.zip
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify original public release before publishing
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/render-dist"
+          cd "$RUNNER_TEMP/render-dist"
+          curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 600 "$SOURCE" -o BIM-Specialist-Offline.zip
+          printf '%s  BIM-Specialist-Offline.zip\n' "$SHA" | sha256sum -c -
+          unzip -tq BIM-Specialist-Offline.zip
+          unzip -p BIM-Specialist-Offline.zip index.html | grep -F 'downloads/BIM-Specialist-Offline.zip' >/dev/null
+          printf '%s  BIM-Specialist-Offline.zip\n' "$SHA" > SHA256SUMS.txt
+      - name: Publish only previously public and validated archive
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/render-dist"
+          if gh release view "$TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "::error::Release already exists; refusing to replace any asset."
+            exit 1
+          fi
+          gh release create "$TAG" BIM-Specialist-Offline.zip SHA256SUMS.txt --repo "$GH_REPO" --target 348028044bc7332db33a3c84561b1ccdcae7f319 --title "BIM Specialist offline library — 14 Dec 2026" --notes "Previously published and SHA-256 verified offline library. Conceptual model exports, not native RFA or fabrication approval. Existing design review statuses and licenses remain unchanged." --latest=false --draft
+          gh release edit "$TAG" --repo "$GH_REPO" --draft=false --latest=false
+      - name: Run actual Render build command against published release
+        run: bash scripts/render-build.sh
