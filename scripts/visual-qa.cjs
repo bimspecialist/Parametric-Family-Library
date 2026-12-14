@@ -33,14 +33,13 @@ const url=f=>pathToFileURL(path.join(root,f)).href;
    }
    if(file==='index.html'){
     assert(await p.locator('#disciplines .bs-symbol').count()>=6);
-    assert.equal(await p.locator('.bs-frame').count(),0);
+    assert.equal(await p.locator('iframe, .bs-stage, canvas').count(),0);
     const card=p.locator('#grid .thumb a').first();
     const target=await card.evaluate(a=>new URL(a.href).pathname);
     await card.click();
-    await p.frameLocator('.bs-frame').locator('canvas').first().waitFor();
-    assert.equal(await p.locator('.bs-configure').evaluate(a=>new URL(a.href).pathname),target);
-    await p.keyboard.press('Escape');
-    await p.waitForSelector('.bs-frame',{state:'detached'});
+    await p.waitForURL(u=>u.pathname===target);
+    await p.goBack();
+    await p.waitForSelector('.bs-rail');
     await p.locator('.bs-more').click();
     assert(await p.locator('#disciplines [data-empty=true]').first().isVisible());
     await p.locator('[data-discipline="Architecture"]').click();
