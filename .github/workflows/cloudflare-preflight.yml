@@ -1,0 +1,68 @@
+name: Cloudflare migration preflight
+on:
+  push:
+    branches: ['commercial/cloudflare-adsense-preparation']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-migration-preflight
+  cancel-in-progress: false
+jobs:
+  build-and-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright three@0.180.0 esbuild@0.25.10
+      - run: npx playwright install --with-deps chromium
+      - run: python -m pip install Pillow==12.0.0
+      - run: python scripts/material-bundled-assets.py
+      - run: npx esbuild assets/material-studio.js --bundle --format=iife --outfile=assets/material-studio.bundle.js
+      - run: cp node_modules/three/LICENSE assets/three-LICENSE.txt
+      - run: node scripts/material-studio-unit-qa.cjs
+      - run: node scripts/furniture-joint-qa.cjs
+      - run: node scripts/upgrade-furniture.cjs
+      - run: node scripts/normalize-generator-exports.cjs
+      - run: node scripts/reading-cocoon-geometry-qa.cjs
+      - run: node scripts/sculptural-bench-dimension-qa.cjs
+      - run: node scripts/qa-angle-geometry.cjs
+      - run: node scripts/previews.cjs
+      - run: node scripts/reference-boards.cjs
+      - run: node scripts/cover-images.cjs
+      - run: node scripts/apply-concept-artwork.cjs
+      - run: node scripts/family-development-qa.cjs
+      - run: node scripts/build-interiors.cjs
+      - run: node scripts/interior-previews.cjs
+      - run: node scripts/brand-smoke.cjs
+      - run: node scripts/overlap-audit.cjs
+      - run: node scripts/release-audit.cjs
+      - run: node scripts/design-review-index.cjs
+      - run: node scripts/family-page-details.cjs
+      - run: node scripts/family-page-details-qa.cjs
+      - run: node scripts/site-release.cjs
+      - run: node scripts/material-bundled-browser-qa.cjs _site
+      - run: node scripts/material-studio-browser-qa.cjs
+      - run: node scripts/offline-qa.cjs
+      - name: Verify custom service page
+        run: |
+          test -f _site/custom-family.html
+          grep -q 'href="custom-family.html"' _site/index.html
+      - name: Check Cloudflare asset limits
+        run: |
+          node scripts/cloudflare-preflight.cjs _site | tee cloudflare-preflight.json
+      - name: Archive preflight report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-preflight
+          path: cloudflare-preflight.json
+          if-no-files-found: warn
+      - name: Archive staged website for migration review
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-staged-site
+          path: _site
+          if-no-files-found: error
