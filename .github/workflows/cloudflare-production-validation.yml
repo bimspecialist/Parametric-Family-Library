@@ -1,0 +1,78 @@
+name: Validate Cloudflare preview and publish production
+on:
+  push:
+    branches: ['commercial/cloudflare-production-validation']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cloudflare-production-validation
+  cancel-in-progress: false
+jobs:
+  validate-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Retrieve successful staged release from fixed run
+        uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-staged-site
+          path: _site
+          run-id: '49253565730'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify exact release assets and expected ZIP hash
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s _site/index.html
+          test -s _site/custom-family.html
+          test -s _site/material-studio.html
+          test -s _site/families.json
+          test -s _site/_worker.js
+          test -s _site/_routes.json
+          test ! -e _site/downloads/BIM-Specialist-Offline.zip
+          grep -Fq 'name="google-adsense-account" content="ca-pub-5386218928692257"' _site/index.html
+          grep -Fxq 'google.com, pub-5386218928692257, DIRECT, f08c47fec0942fa0' _site/ads.txt
+          KEY="$(grep -oE 'offline/[0-9a-f]{64}\.zip' _site/_worker.js | sort -u)"
+          [[ "$KEY" =~ ^offline/[0-9a-f]{64}\.zip$ ]]
+          SHA="${KEY#offline/}"
+          echo "EXPECTED_SHA=${SHA%.zip}" >> "$GITHUB_ENV"
+          node -e 'const fs=require("fs"),p=require("path");let n=0;function scan(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isSymbolicLink())throw Error("symlink "+f);if(e.isDirectory())scan(f);else if(e.isFile()){n++;if(fs.statSync(f).size>25*1024*1024)throw Error("oversized "+f);}}}scan("_site");if(n>20000)throw Error("asset count "+n);console.log(n+" assets validated")'
+          cat > "$RUNNER_TEMP/site-smoke.sh" <<'SH'
+          set -euo pipefail
+          BASE="$1"
+          curlcheck() {
+            curl --fail --silent --show-error --location --retry 2 --retry-delay 3 --connect-timeout 20 --max-time 300 "$@"
+          }
+          echo "Checking $BASE"
+          curlcheck "$BASE/" -o "$RUNNER_TEMP/home.html"
+          grep -Fq 'name="google-adsense-account" content="ca-pub-5386218928692257"' "$RUNNER_TEMP/home.html"
+          grep -Fq 'custom-family.html' "$RUNNER_TEMP/home.html"
+          curlcheck "$BASE/ads.txt" -o "$RUNNER_TEMP/ads.txt"
+          cmp _site/ads.txt "$RUNNER_TEMP/ads.txt"
+          for page in custom-family.html material-studio.html families.json; do
+            curlcheck "$BASE/$page" -o "$RUNNER_TEMP/remote-asset"
+            cmp "_site/$page" "$RUNNER_TEMP/remote-asset"
+          done
+          curlcheck "$BASE/downloads/BIM-Specialist-Offline.zip" -o "$RUNNER_TEMP/site-offline.zip"
+          echo "$EXPECTED_SHA  $RUNNER_TEMP/site-offline.zip" | sha256sum --check
+          unzip -tq "$RUNNER_TEMP/site-offline.zip"
+          rm "$RUNNER_TEMP/site-offline.zip"
+          echo "PASS $BASE: homepage, ads.txt, linked pages, catalog, full offline ZIP"
+          SH
+      - name: Verify public preview before production
+        shell: bash
+        run: bash "$RUNNER_TEMP/site-smoke.sh" https://f7e2ace6.bim-specialist-family-library.pages.dev
+      - name: Publish the validated artifact to Cloudflare production
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=bim-specialist-family-library --branch=main
+      - name: Verify production URL and download end-to-end
+        shell: bash
+        run: bash "$RUNNER_TEMP/site-smoke.sh" https://bim-specialist-family-library.pages.dev
