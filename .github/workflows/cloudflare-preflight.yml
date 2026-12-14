@@ -1,0 +1,113 @@
+name: Cloudflare migration preflight
+on:
+  push:
+    branches: ['commercial/cloudflare-adsense-preparation']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-migration-preflight
+  cancel-in-progress: false
+jobs:
+  build-and-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright three@0.180.0 esbuild@0.25.10
+      - run: npx playwright install --with-deps chromium
+      - run: python -m pip install Pillow==12.0.0
+      - run: python scripts/material-bundled-assets.py
+      - run: npx esbuild assets/material-studio.js --bundle --format=iife --outfile=assets/material-studio.bundle.js
+      - run: cp node_modules/three/LICENSE assets/three-LICENSE.txt
+      - run: node scripts/material-studio-unit-qa.cjs
+      - run: node scripts/furniture-joint-qa.cjs
+      - run: node scripts/upgrade-furniture.cjs
+      - run: node scripts/normalize-generator-exports.cjs
+      - run: node scripts/reading-cocoon-geometry-qa.cjs
+      - run: node scripts/sculptural-bench-dimension-qa.cjs
+      - run: node scripts/qa-angle-geometry.cjs
+      - run: node scripts/previews.cjs
+      - run: node scripts/reference-boards.cjs
+      - run: node scripts/cover-images.cjs
+      - run: node scripts/apply-concept-artwork.cjs
+      - run: node scripts/family-development-qa.cjs
+      - run: node scripts/build-interiors.cjs
+      - run: node scripts/interior-previews.cjs
+      - run: node scripts/brand-smoke.cjs
+      - run: node scripts/overlap-audit.cjs
+      - run: node scripts/release-audit.cjs
+      - run: node scripts/design-review-index.cjs
+      - run: node scripts/family-page-details.cjs
+      - run: node scripts/family-page-details-qa.cjs
+      - run: node scripts/site-release.cjs
+      - run: node scripts/material-bundled-browser-qa.cjs _site
+      - run: node scripts/material-studio-browser-qa.cjs
+      - run: node scripts/offline-qa.cjs
+      - name: Verify custom service page
+        run: |
+          test -f _site/custom-family.html
+          grep -q 'href="custom-family.html"' _site/index.html
+      - name: Prepare AdSense ownership verification (no ad script)
+        run: node scripts/cloudflare-commercial-stage.cjs _site verify
+      - name: Upload and verify the full offline ZIP in private R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
+          AWS_RESPONSE_CHECKSUM_VALIDATION: WHEN_REQUIRED
+        run: |
+          set -euo pipefail
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::R2 storage credentials are not configured; archive and deployment remain untouched."
+            exit 1
+          fi
+          ZIP="_site/downloads/BIM-Specialist-Offline.zip"
+          SHA="$(sha256sum "$ZIP" | cut -d' ' -f1)"
+          KEY="offline/$SHA.zip"
+          URI="s3://bim-specialist-offline/$KEY"
+          ENDPOINT="https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp "$ZIP" "$URI" --endpoint-url "$ENDPOINT" --content-type application/zip --only-show-errors
+          aws s3 cp "$URI" "$RUNNER_TEMP/r2-roundtrip.zip" --endpoint-url "$ENDPOINT" --only-show-errors
+          test "$(sha256sum "$RUNNER_TEMP/r2-roundtrip.zip" | cut -d' ' -f1)" = "$SHA"
+          node scripts/cloudflare-commercial-stage.cjs _site r2 "$KEY"
+      - name: Check Cloudflare asset limits
+        run: |
+          set -o pipefail
+          node scripts/cloudflare-preflight.cjs _site | tee cloudflare-preflight.json
+      - name: Archive preflight report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-preflight
+          path: cloudflare-preflight.json
+          if-no-files-found: warn
+      - name: Archive staged website for migration review
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-staged-site
+          path: _site
+          if-no-files-found: error
+      - name: Check preview deployment credentials
+        id: cf_credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Cloudflare preview skipped; repository deployment credentials are not configured."
+          fi
+      - name: Publish isolated Cloudflare preview
+        if: steps.cf_credentials.outputs.ready == 'true' && github.ref == 'refs/heads/commercial/cloudflare-adsense-preparation'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=bim-specialist-family-library --branch=commercial-preview

@@ -7,7 +7,7 @@ require('./build-space.cjs');
 assert(fs.existsSync('assets/material-bundled/provenance.json'),'Build bundled CC0 maps before packaging');
 for(const name of ['assets','families','previews','covers','artwork','quality-reports'])if(fs.existsSync(name))fs.cpSync(name,path.join(stage,name),{recursive:true});
 fs.mkdirSync(path.join(stage,'docs'),{recursive:true});for(const name of ['family-design-standard.md','family-review-template.md','revit-material-exchange.md'])fs.copyFileSync(path.join(root,'docs',name),path.join(stage,'docs',name));
-for(const name of ['index.html','material-studio.html','families.json','.nojekyll','CATALOG-STANDARD.md'])if(fs.existsSync(name))fs.copyFileSync(name,path.join(stage,name));
+for(const name of ['index.html','material-studio.html','custom-family.html','families.json','.nojekyll','CATALOG-STANDARD.md'])if(fs.existsSync(name))fs.copyFileSync(name,path.join(stage,name));
 fs.writeFileSync(path.join(stage,'catalog-offline.js'),'window.BIM_OFFLINE_CATALOG='+JSON.stringify(catalog).replace(/</g,'\\u003c')+';\n');
 fs.writeFileSync(path.join(stage,'START-HERE.txt'),'BIM Specialist — Offline library\nExtract the entire ZIP to a folder. Open index.html in Chrome or Edge. Keep assets, families, covers, previews and artwork together.\nIf your browser restricts local files, open a terminal in this folder: python -m http.server 8000, then visit http://localhost:8000.\nModel exports are conceptual meshes, not native RFA files. Verify units, materials, host, clearance and installation in Revit before use.\n');
 for(const f of groups)for(const name of [f.url,f.preview])assert(fs.existsSync(path.join(stage,name)),name);
