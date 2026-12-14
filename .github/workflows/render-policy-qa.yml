@@ -36,7 +36,10 @@ jobs:
               await p.goto('http://127.0.0.1:8123/');
               await p.waitForSelector('#grid .card');
               assert(await p.locator('.bs-policy-nav a[href="privacy.html"]').isVisible());
-              assert((await p.locator('#offline').getAttribute('href')).includes('/releases/download/'));
+              assert.equal(await p.locator('#offline').count(),0,'Offline ZIP control must be absent, not hidden');
+              assert.equal(await p.locator('a[href*="BIM-Specialist-Offline.zip"]').count(),0);
+              const cardCount=await p.locator('#grid .card').count();assert(cardCount>0);
+              const original=await p.locator('#q').inputValue();await p.locator('#q').fill('');assert(await p.locator('#grid .card').count()>0);await p.locator('#q').fill(original);
               await p.locator('.bs-policy-nav a[href="privacy.html"]').click();
               await p.waitForURL(/privacy\.html/);
               for(const l of ['ar','zh','es','en']){await p.selectOption('#primary-language',l);assert(await p.locator('[data-policy-language="'+l+'"]').isVisible());assert.equal(await p.locator('html').getAttribute('dir'),'ltr');}
@@ -47,7 +50,7 @@ jobs:
               await p.goto('http://127.0.0.1:8123/privacy.html?lang=ar');assert(await p.locator('[data-policy-language="ar"]').isVisible());
               assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               assert((await (await fetch('http://127.0.0.1:8123/ads.txt')).text()).includes('pub-5386218928692257'));
-              console.log('PASS: homepage catalog, external offline download, four policy pages, multilingual navigation and mobile layout');
+              console.log('PASS: homepage catalog, absent offline ZIP control, four policy pages, multilingual navigation and mobile layout');
             }finally{await browser?.close();server.kill();}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
