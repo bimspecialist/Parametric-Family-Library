@@ -102,8 +102,31 @@ $('copy-material').onclick=()=>{if(!snapshot||!selected||exporting)return;copied
 $('paste-material').onclick=()=>{if(!copiedMaterial||!selected||exporting)return;apply(copiedMaterial,true);choose(selected);status('Material pasted to the selected scope.');};
 $('scope').onchange=()=>{applyRequest++;materialHistory.endGroup();};
 document.addEventListener('keydown',e=>{if(!snapshot||exporting||e.altKey||!(e.ctrlKey||e.metaKey)||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)||e.target?.isContentEditable)return;const key=e.key.toLowerCase();if(key==='z'||key==='y'){e.preventDefault();restoreHistory(key==='y'||e.shiftKey?'redo':'undo');}});
-function renderPresets(){const types=[...new Set([...bundled,...presets,...custom].map(p=>p.category))],cat=$('material-category').value;$('material-category').replaceChildren(new Option('All categories',''),...types.map(x=>new Option(x,x)));$('material-category').value=types.includes(cat)?cat:'';
- const q=$('material-search').value.trim().toLowerCase();$('presets').replaceChildren();const origin=$('material-origin').value;for(const p of [...bundled,...presets,...custom].filter(p=>(!origin||(origin==='licensed'?Boolean(p.pack):origin==='custom'?custom.includes(p):!p.pack&&!custom.includes(p)))&&(!cat||p.category===cat)&&[p.name,p.category,p.pattern,p.technique||'',p.pack||'',p.source?.provider||'',p.source?.license||''].join(' ').toLowerCase().includes(q))){const b=document.createElement('button');b.type='button';b.className='swatch';let sw;
+const materialTerms=new Map(Object.entries({
+ Wood:'خشب أخشاب اخشاب',Fabric:'قماش أقمشة اقمشة نسيج',Concrete:'خرسانة خرسانه اسمنت',
+ Stone:'حجر صخر',Tiles:'بلاط سيراميك',Ceramic:'سيراميك',Metal:'معدن معادن معدني',
+ Paving:'رصف أرضيات خارجية',Landscape:'تنسيق موقع',Masonry:'طوب قرميد',Leather:'جلد',
+ Glass:'زجاج',Plastic:'بلاستيك',Paint:'دهان طلاء',Lighting:'إضاءة اضاءة',Plaster:'جص لياسة'
+}));
+function matchesFinish(p,q){
+ const key=p.pack||'';
+ const words=[p.name,p.category,p.pattern,p.technique,key,p.source?.provider,p.source?.license,
+  materialTerms.get(p.category),/^WoodFloor/.test(key)?'باركيه خشبي parquet flooring':'',
+  /marble/i.test(p.name)?'رخام':'',key.startsWith('Grass')?'عشب نجيلة':'',
+  key.startsWith('Gravel')?'حصى':'',key.startsWith('Asphalt')?'أسفلت اسفلت':'',
+  /mosaic/i.test(p.name)?'فسيفساء موزاييك':''].join(' ').toLowerCase();
+ return q.every(term=>words.includes(term));
+}
+function renderPresets(){
+ const origin=$('material-origin').value,cat=$('material-category').value;
+ const list=origin==='licensed'?bundled:origin==='custom'?custom:origin==='procedural'?presets:[...bundled,...presets,...custom];
+ const types=[...new Set(list.map(p=>p.category))];
+ const category=$('material-category');
+ category.replaceChildren(new Option('All categories',''),...types.map(x=>new Option(x+' ('+list.filter(p=>p.category===x).length+')',x)));
+ category.value=types.includes(cat)?cat:'';
+ const q=$('material-search').value.trim().toLowerCase().split(/\s+/);
+ $('presets').replaceChildren();
+ for(const p of list.filter(p=>(!category.value||p.category===category.value)&&matchesFinish(p,q))){const b=document.createElement('button');b.type='button';b.className='swatch';let sw;
  const index=presets.indexOf(p),id=p.pack||(index>=0?'preset-'+index:'');
  if(p.pack)b.dataset.pack=p.pack;
  if(id||p.maps?.base){
