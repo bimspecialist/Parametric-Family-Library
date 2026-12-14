@@ -42,21 +42,31 @@ function icon(key){
  svg.setAttribute('class','bs-symbol');const line=document.createElementNS(svg.namespaceURI,'path');
  line.setAttribute('d',Object.hasOwn(paths,key)?paths[key]:paths.cube);svg.append(line);return svg;
 }
-function wave(host){
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('viewBox','0 0 540 240');svg.setAttribute('aria-hidden','true');
- // Offset section curves form a ribbed canopy, echoing the library's parametric models.
- for(let i=0;i<42;i++){
-  const t=i/41,path=document.createElementNS(svg.namespaceURI,'path');
-  const x=16+109*t,y=183+32*t;
-  path.setAttribute('d',`M${x} ${y} C ${x+64} ${y-4} ${x+86} ${-16+200*t} ${x+190} ${42+112*t} S ${x+330} ${232-275*t} ${x+400} ${109-74*t} L${x+400} ${172-61*t} C${x+304} ${264-190*t} ${x+265} ${118+68*t} ${x+185} ${124+60*t} S${x+82} ${219-22*t} ${x} ${y}Z`);
-  path.style.stroke=i%8===0?'var(--sun)':i<21?'var(--aqua)':'var(--ice)';
-  path.style.opacity=.37+t*.6;svg.append(path);
+function desk(){
+ const rail=make('aside','bs-rail'),main=document.querySelector('main'),stage=make('section','bs-stage');
+ const frame=make('iframe','bs-frame'),bar=make('div','bs-stage-bar'),open=make('a','bs-configure'),name=make('strong','bs-model');
+ const hero=main.querySelector('.library-hero');
+ main.prepend(rail,stage);rail.append(hero,$('discipline-panel'),main.querySelector('.tools'));
+ bar.append(name,open);stage.append(bar,frame);
+ let current='families/sidr-wing-chair/index.html',label='';
+ function show(){
+  const url=new URL(current,location.href);
+  url.hash='';
+  for(const [key,v] of Object.entries({lang:BIMLanguage.preferences.primary,lang2:BIMLanguage.preferences.secondary||'',theme:$('bs-theme').value,unit:$('bs-unit')?.value||'mm'}))url.searchParams.set(key,v);
+  name.textContent=label||text('Wingback chair','كرسي بمساند جانبية','翼背椅','Sillón orejero');
+  open.textContent=text('Configure & export ↗','تعديل وتصدير ↗','配置和导出 ↗','Configurar y exportar ↗');
+  open.href=url.href;frame.title=name.textContent;url.hash='bs-embed';
+  if(frame.src!==url.href)frame.src=url.href;
  }
- host.append(svg);
+ show();
+ for(const event of ['bim-language-change','bim-settings-change'])document.addEventListener(event,show);
+ $('grid').addEventListener('click',e=>{
+  const a=e.target.closest('.thumb a');if(!a||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();current=a.href;label=a.closest('.card').querySelector('h2').textContent;show();stage.scrollIntoView({block:'start'});
+ },true);
 }
 function decorateCatalog(){
- wave($('bs-wave'));
+
  const panel=$('discipline-panel'),nav=$('disciplines'),more=make('button','bs-more');
  more.type='button';more.setAttribute('aria-controls','disciplines');panel.insertBefore(more,nav);
  function update(){
@@ -83,7 +93,7 @@ function decorateCatalog(){
  const group=make('div','bs-catalog-actions');
  group.append($('favorites'),$('offline'));$('status').after(group);
  const row=make('div','bs-results');$('status').before(row);row.append($('status'),group);
- $('studio-link').prepend(icon('paint'));
+ $('studio-link').prepend(icon('paint'));desk();
 }
 function decorateStudio(){
  const header=document.querySelector('.studio-header');
@@ -103,10 +113,20 @@ function decorateStudio(){
   info.before(help);help.append(title,info);
  }
  const empty=$('empty'),holder=make('div','bs-samples');
- for(const id of ['Wood001','Concrete040','Metal010']){
+ for(const id of ['Wood001','Marble006','Fabric001']){
   const img=new Image();img.src='assets/material-bundled/'+id+'.jpg';img.alt='';holder.append(img);
  }
  empty.prepend(holder);
+ const actions=make('div','bs-start'),browse=make('a','bs-browse'),upload=make('button','bs-load');
+ browse.href='index.html';upload.type='button';
+ const labels=()=>{
+  browse.textContent=text('Browse families','تصفّح الفمليات','浏览族','Explorar familias');
+  upload.textContent=text('Import model','استيراد نموذج','导入模型','Importar modelo');
+ };
+ labels();document.addEventListener('bim-language-change',labels);
+ upload.onclick=()=>{const panel=$('external-import');panel.open=true;panel.querySelector('input').focus()};
+ actions.append(browse,upload);empty.append(actions);
+ $('external-import').open=false;
  for(const [sel,k] of [['.library h2','paint'],['.editor h2','cube'],['#external-import summary','folder'],['.studio-lighting summary','Lighting']])document.querySelector(sel)?.prepend(icon(k));
 }
 function home(){
@@ -155,6 +175,10 @@ function start(){
  if($('bs-wave'))decorateCatalog();
  else if(document.body.classList.contains('bs-scientific-studio'))decorateStudio();
  else {
+  if(self!==top&&location.hash==='#bs-embed'&&document.querySelector('.bs-preview-panel canvas')){
+   document.body.classList.add('bs-embedded');
+   requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  }
   home();
   for(const b of document.querySelectorAll('.bs-format-button,#bs-material-studio')){
    if(!b.querySelector('svg')&&b.tagName==='BUTTON')b.prepend(icon(b.id==='bs-material-studio'?'paint':'download'));
