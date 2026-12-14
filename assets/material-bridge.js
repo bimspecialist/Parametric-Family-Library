@@ -24,3 +24,11 @@ function launch(){
 function mount(){const obj=document.getElementById('obj');if(!obj||(!window.bimExportParts&&!window.bimExportOBJ)||document.getElementById('bs-material-studio'))return;const b=document.createElement('button');b.id='bs-material-studio';b.type='button';b.textContent='Material Studio ↗ / محرر الخامات';b.title='Open the current full visible assembly in a separate tab';b.style.cssText='background:#075e91;color:white;font-weight:700;border:1px solid #096c9e;padding:10px 14px;border-radius:8px;cursor:pointer';obj.before(b);b.onclick=launch;}
 window.bimMaterialSnapshot=snapshot;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();
+// Reply only to the embedding Space Studio window and its one-time request.
+if(parent!==window&&location.hash==='#space-insert'){
+ window.addEventListener('message',event=>{
+  if(event.source!==parent||event.data?.type!=='space:read'||(location.protocol==='file:'?!['null','file://'].includes(event.origin):event.origin!==location.origin)||!event.ports[0])return;
+  try{event.ports[0].postMessage({snapshot:window.bimMaterialSnapshot()})}
+  catch(error){event.ports[0].postMessage({error:error.message})}
+ });
+}

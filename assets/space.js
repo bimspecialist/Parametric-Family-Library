@@ -1,3 +1,4 @@
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -21,7 +22,7 @@ ctrl.addEventListener('change',paint)
 const textures=Object.values(finishes).map(src=>{let t=new T.TextureLoader().load(src,paint);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;return t})
 let list=[],selected=-1,plan=false,drawing=false,anchor=null,history=[],future=[],dark=false
 const floor=t=>['land','floor','rug','pool'].includes(t)
-function item(t,x=0,z=0,a=0,y=0,m=-1,w=types[t][1],d=types[t][2],h=types[t][3]){return {t,x,z,w,d,h,a,y,m,c:types[t][4]}}
+function item(t,x=0,z=0,a=0,y=0,m=-1,w=types[t][1],d=types[t][2],h=types[t][3]){return {t,x,z,w,d,h,a,y,m,c:types[t]?.[4]||'#ffffff'}}
 function villa(){
  list=[]
  const add=(...v)=>list.push(item(...v))
@@ -47,10 +48,153 @@ add('glass',4,-2.25,90,0,-1,4.5)
  selected=list.findIndex(o=>o.t==='sofa')
 }
 const cube=new T.BoxGeometry(),orb=new T.SphereGeometry(.5,16,12),cyl=new T.CylinderGeometry(.45,.5,1,24),soft=new RoundedBoxGeometry(1,1,1,3,.13)
+import {partGeometry,sourceBounds} from './material-geometry.js'
+import {presets,originalMaterials,validateSnapshot} from './material-presets.js'
+import {patternCanvas} from './material-pattern.js'
+const catalog=window.BIM_OFFLINE_CATALOG||[],entries=catalog.flatMap(f=>f.variants||[f]),byId=new Map(entries.map(f=>[f.id,f]))
+const libraryModels=new Map(),packCache=new Map()
+window.BIMBundledMaps=Object.create(null)
+const paints=new Map([...(window.BIMBundledCatalog||[]).map(p=>[p.pack,p]),...presets.map((p,i)=>['preset-'+i,p])])
+function readFamily(id){
+ return new Promise((resolve,reject)=>{
+ const frame=document.createElement('iframe'),pipe=new MessageChannel()
+ frame.style.cssText='position:fixed;left:-2000px;width:950px;height:700px;pointer-events:none';frame.tabIndex=-1
+ const finish=value=>{clearTimeout(timer);pipe.port1.close();frame.remove();value?.snapshot?resolve(value.snapshot):reject(Error(value?.error||'تعذّر تحميل الفملي'))}
+ const timer=setTimeout(()=>finish(),30000)
+ pipe.port1.onmessage=e=>finish(e.data)
+ frame.onload=()=>frame.contentWindow.postMessage({type:'space:read'},location.protocol==='file:'?'*':location.origin,[pipe.port2])
+ frame.src=byId.get(id).url+'#space-insert';document.body.append(frame)
+ })
+}
+async function prepare(id){
+ if(libraryModels.has(id))return libraryModels.get(id)
+ const s=validateSnapshot(await readFamily(id)),colors=originalMaterials(s),{min,max,dimensions}=sourceBounds(s.parts)
+ const parts=s.parts.map(p=>{
+ const {positions,uvs,normals}=partGeometry(p),geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uvs,2))
+ if(normals.length===positions.length)geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));else geo.computeVertexNormals()
+ geo.translate(-(min[0]+max[0])/2000,-min[2]/1000,(min[1]+max[1])/2000)
+ return {geo,name:p.name,source:colors[p.id]}
+ })
+ const value={parts,size:dimensions.map(x=>Math.max(.01,x/1000))}
+ libraryModels.set(id,value);return value
+}
+function loadFinish(id){
+ if(packCache.has(id))return packCache.get(id)
+ const p=paints.get(id)
+ const job=(async()=>{
+ const result={color:p.color,roughness:p.roughness,metalness:p.metalness,transparent:p.opacity<1,opacity:p.opacity??1,side:T.DoubleSide,normalScale:new T.Vector2(p.normalStrength,p.normalStrength)}
+ if(p.pack){
+ if(!window.BIMBundledMaps[id])await new Promise((resolve,reject)=>{
+ const tag=document.createElement('script');tag.src='assets/material-bundled/'+p.pack+'.js';tag.onload=()=>{tag.remove();resolve()};tag.onerror=()=>{tag.remove();reject(Error('خريطة غير متاحة'))};document.head.append(tag)
+ })
+ const maps=window.BIMBundledMaps[id]
+ for(const [key,slot] of Object.entries({base:'map',normal:'normalMap',roughness:'roughnessMap',metalness:'metalnessMap',ao:'aoMap',bump:'bumpMap'})){
+ if(!maps[key])continue
+ const tex=await new T.TextureLoader().loadAsync(maps[key]);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4
+ if(key==='base')tex.colorSpace=T.SRGBColorSpace
+ result[slot]=tex
+ }
+ result.bumpScale=.002
+ }else if(p.pattern!=='solid'){
+ for(const normal of [false,true]){
+ const tex=new T.CanvasTexture(patternCanvas(p.pattern,normal,512));tex.wrapS=tex.wrapT=T.RepeatWrapping
+ if(!normal)tex.colorSpace=T.SRGBColorSpace
+ result[normal?'normalMap':'map']=tex
+ }}
+ return result
+ })()
+ packCache.set(id,job);job.catch(()=>packCache.delete(id));return job
+}
+function surface(id,repeatX=1,repeatY=1){
+ const m=new T.MeshStandardMaterial({color:'#ccc7be',side:T.DoubleSide})
+ m.addEventListener('dispose',()=>{m.userData.gone=true})
+ track(loadFinish(id).then(values=>{
+ if(m.userData.gone)return
+ m.setValues(values)
+ for(const k of ['map','normalMap','roughnessMap','metalnessMap','aoMap','bumpMap'])if(m[k]){
+ m[k]=m[k].clone();m[k].repeat.set(repeatX/paints.get(id).scale,repeatY/paints.get(id).scale);m[k].needsUpdate=true
+ }
+ m.needsUpdate=true;paint()
+ }).catch(()=>{m.userData.failed=true;$('status').textContent='تعذّر تحميل الخامة'}))
+ return m
+}
+function placed(o){
+ const g=new T.Group(),{parts,size}=libraryModels.get(o.family),styles=new Map()
+ for(const [i,p] of parts.entries()){
+ const id=o.overrides?.[i]||o.finish
+ if(id&&!styles.has(id))styles.set(id,surface(id))
+ const mat=id?styles.get(id):new T.MeshStandardMaterial({color:o.tint?o.c:p.source.color,roughness:p.source.roughness,metalness:p.source.metalness,opacity:p.source.opacity,transparent:p.source.opacity<1,side:T.DoubleSide})
+ const mesh=new T.Mesh(p.geo,mat);mesh.castShadow=mesh.receiveShadow=true;g.add(mesh)
+ }
+ g.scale.set(o.w/size[0],o.h/size[2],o.d/size[1]);g.rotation.y=o.a*Math.PI/180;g.position.set(o.x,o.y,o.z);return g
+}
+let page=0,basic=false
+function familyList(){
+ $('families').classList.toggle('active',!basic);$('tools').classList.toggle('active',basic)
+ $('cat').hidden=!basic;$('groups').hidden=basic;$('paging').hidden=basic
+ if(basic)return library()
+ const query=$('search').value.trim().toLowerCase(),group=$('groups').value
+ const matches=catalog.filter(f=>(!group||f.category===group)&&[f.title,f.id,f.ar,f.category,...(f.room||[])].join(' ').toLowerCase().includes(query))
+ $('items').replaceChildren()
+ $('count').textContent=matches.length+' فملي · '+(matches.length?page+1:0)+' / '+Math.ceil(matches.length/16)
+ $('prev').disabled=!page;$('next').disabled=(page+1)*16>=matches.length
+ for(const f of matches.slice(page*16,page*16+16)){
+ const card=document.createElement('div'),btn=document.createElement('button'),img=new Image(),select=document.createElement('select')
+ img.src=f.preview;img.loading='lazy';btn.append(img,document.createTextNode(f.ar||f.title));btn.title=f.title;card.append(btn)
+ const options=f.variants||[f]
+ if(options.length>1){options.forEach((v,i)=>select.add(new Option(v.suiteName?.[1]||v.title,i)));select.onchange=()=>img.src=options[+select.value].preview;card.append(select)}
+ btn.onclick=async()=>{
+ const id=options[+select.value||0].id
+ btn.disabled=true;$('status').textContent='جارٍ إدراج المجسم…'
+ try{
+ const {size:[w,d,h]}=await prepare(id)
+ const o={...item('family',round(ctrl.target.x),round(ctrl.target.z),0,0,-1,w,d,h),family:id}
+ add(o);fit()
+ }catch(err){$('status').textContent=err.message}finally{btn.disabled=false}
+ }
+ $('items').append(card)
+ }
+}
+function finishesList(){
+ const q=$('query').value.toLowerCase().trim()
+ $('libraryPaint').replaceChildren()
+ for(const [id,p] of paints){
+ if($('source').value&&$('source').value!==(p.pack?'PBR':'preset'))continue
+ if(![id,p.name,p.category,aliases[p.category],p.name.includes('marble')?'رخام':'',id.startsWith('WoodFloor')?'باركيه':''].join(' ').toLowerCase().includes(q))continue
+ const btn=document.createElement('button'),img=new Image()
+ img.src='assets/material-bundled/'+id+'-sphere.webp';img.loading='lazy';btn.title=p.name;btn.dataset.id=id;btn.append(img,p.name)
+ btn.onclick=()=>{
+ const o=list[selected],part=$('part').value
+ if(!o)return
+ record()
+ if(part==='all'){o.finish=id;o.overrides={}}else o.overrides={...o.overrides,[part]:id}
+ build();$('part').value=part;markFinish()
+ }
+ $('libraryPaint').append(btn)
+ }
+ markFinish()
+}
+function markFinish(){
+ const o=list[selected],id=o?.overrides?.[$('part').value]||o?.finish
+ for(const btn of $('libraryPaint').children)btn.classList.toggle('active',btn.dataset.id===id)
+ $('finishName').textContent=paints.get(id)?.name||'الخامة الأساسية'
+}
+const aliases={Wood:'خشب',Fabric:'قماش',Tiles:'بلاط',Stone:'حجر',Leather:'جلد',Metal:'معدن معادن',Glass:'زجاج',Concrete:'خرسانة',Masonry:'طوب',Landscape:'حديقة',Paving:'رصف',Plaster:'لياسة',Paint:'دهان'}
+function setupLibraries(){
+ for(const name of new Set(catalog.map(f=>f.category)))$('groups').add(new Option(name,name))
+ for(const key of ['families','tools'])on(key,()=>{basic=key==='tools';page=0;$('search').value='';familyList()})
+ on('next',()=>{page++;familyList()});on('prev',()=>{page--;familyList()})
+ $('groups').onchange=$('search').oninput=()=>{page=0;familyList()}
+ $('source').onchange=$('query').oninput=finishesList;$('part').onchange=markFinish
+ on('original',()=>{record();const o=list[selected];delete o.finish;delete o.overrides;delete o.tint;build()})
+ familyList();finishesList()
+}
 function model(o,thumb=false){
+ if(o.family)return placed(o)
  const g=new T.Group(),{t,w,d,h,m,c}=o,wood='#966341',ink='#29343a',ivory='#fff1d8'
- const mat=new T.MeshStandardMaterial({color:m<0?c:0xffffff,roughness:.76})
- if(m>=0){mat.map=textures[m].clone();mat.map.repeat.set(Math.max(1,w/3),Math.max(1,(floor(t)?d:h)/3));mat.map.needsUpdate=true}
+ const mat=o.finish?surface(o.finish,Math.max(1,w),Math.max(1,floor(t)?d:h)):new T.MeshStandardMaterial({color:m<0?c:0xffffff,roughness:.76})
+ if(!o.finish&&m>=0){mat.map=textures[m].clone();mat.map.repeat.set(Math.max(1,w/3),Math.max(1,(floor(t)?d:h)/3));mat.map.needsUpdate=true}
  function b(x,y,z,W,H,D,color=mat,geo=cube){
  const obj=new T.Mesh(geo,color===mat?mat:new T.MeshStandardMaterial({color}));obj.position.set(x*w,y*h,z*d);obj.scale.set(W*w,H*h,D*d);obj.castShadow=true;obj.receiveShadow=true;g.add(obj);return obj}
  function legs(y){for(let x of [-.4,.4])for(let z of [-.37,.37])b(x,y/2,z,.055,y,.07,ink)}
@@ -80,7 +224,7 @@ function model(o,thumb=false){
  g.rotation.y=o.a*Math.PI/180;g.position.set(o.x,o.y,o.z);return g
 }
 const pictures={}
-function dispose(g){let ms=new Set(g.children.map(v=>v.material));for(let m of ms){m.map?.dispose();m.dispose()}}
+function dispose(g){let ms=new Set(g.children.map(v=>v.material));for(let m of ms){for(const k of ['map','normalMap','roughnessMap','metalnessMap','bumpMap','aoMap'])m[k]?.dispose();m.dispose()}}
 function previews(){
  const c=new T.OrthographicCamera(-1,1,1,-1,.01,60);c.position.set(6,5,8);c.lookAt(0,0,0);r.setSize(145,145);border.visible=false
  for(const t of Object.keys(types)){
@@ -100,13 +244,19 @@ function build(){
  outline();sync()
 }
 function sync(){
+ $('objects').replaceChildren(new Option('اختر عنصرًا · '+list.length,'-1'),...list.map((entry,i)=>new Option((i+1)+' · '+(entry.family?byId.get(entry.family).ar:types[entry.t][0]),i)))
+ $('objects').value=String(selected)
  const o=list[selected];$('editor').hidden=!o
  $('undo').disabled=!history.length;$('redo').disabled=!future.length
  $('status').textContent=drawing?(anchor?'حدّد نهاية الجدار':'حدّد بداية الجدار'):list.length+' عنصر  ·  '+(plan?'مخطط':'منظور')+'  ·  شبكة 5 سم'
  if(!o)return
- $('focus').innerHTML='<img alt="" src="'+pictures[o.t]+'">'+types[o.t][0]
+ const f=byId.get(o.family),img=new Image();img.src=f?f.preview:pictures[o.t]
+ $('focus').replaceChildren(img,document.createTextNode(f?f.ar||f.title:types[o.t][0]))
+ $('part').replaceChildren(new Option('العنصر بالكامل','all'))
+ if(f)libraryModels.get(o.family).parts.forEach((p,i)=>$('part').add(new Option((i+1)+' · '+p.name,i)))
+ $('part').hidden=!f;markFinish()
  for(const k of keys)$(k).value=o[k]
- $('color').value=o.c;[...$('samples').children].forEach((e,i)=>e.classList.toggle('chosen',o.m===i))
+ $('color').value=o.c
 }
 function record(){history.push(JSON.stringify(list));if(history.length>60)history.shift();future=[]}
 function restore(a,b){if(!a.length)return;b.push(JSON.stringify(list));list=JSON.parse(a.pop());selected=-1;build()}
@@ -118,8 +268,7 @@ keys.forEach((k,i)=>{
  let f=document.createElement('input');f.type='number';f.id=k;f.step=k==='a'?15:.01;label.append(f);$('fields').append(label)
  f.onchange=()=>{let n=f.valueAsNumber;if(!valid(k,n))return sync();record();list[selected][k]=n;build()}
 })
-Object.values(finishes).forEach((src,i)=>{let btn=document.createElement('button');btn.title=names[i];btn.style.backgroundImage='url('+src+')';btn.onclick=()=>{record();list[selected].m=i;build()};$('samples').append(btn)})
-$('color').onchange=e=>{record();Object.assign(list[selected],{m:-1,c:e.target.value});build()}
+$('color').onchange=e=>{record();Object.assign(list[selected],{m:-1,c:e.target.value,tint:true,finish:null,overrides:{}});build()}
 on('turn',()=>{record();list[selected].a=(list[selected].a+90)%360;build()})
 on('copy',()=>{let o=list[selected];add({...o,x:o.x+.45,z:o.z+.45})})
 on('del',()=>{if(selected<0)return;record();list.splice(selected,1);selected=-1;build()})
@@ -174,10 +323,29 @@ on('save',()=>download(new Blob([JSON.stringify({version:1,list})],{type:'applic
 on('png',()=>{border.visible=false;r.render(scene,cam);canvas.toBlob(b=>download(b,'Space.png'));outline()})
 on('open',()=>$('file').click())
 $('file').onchange=async e=>{try{let file=e.target.files[0];if(!file)return;if(file.size>2000000)throw Error()
- let data=JSON.parse(await file.text());if(data.version!==1||!Array.isArray(data.list)||data.list.length>1000||!data.list.every(o=>Object.hasOwn(types,o.t)&&keys.every(k=>valid(k,o[k]))&&Number.isInteger(o.m)&&o.m>=-1&&o.m<textures.length&&/^#[a-f0-9]{6}$/i.test(o.c)))throw Error()
+ let data=JSON.parse(await file.text());if(data.version!==1||!Array.isArray(data.list)||data.list.length>1000||!data.list.every(o=>(o.t==="family"?byId.has(o.family):Object.hasOwn(types,o.t)&&!o.family)&&(!o.finish||paints.has(o.finish))&&Object.values(o.overrides||{}).every(id=>paints.has(id))&&keys.every(k=>valid(k,o[k]))&&Number.isInteger(o.m)&&o.m>=-1&&o.m<textures.length&&/^#[a-f0-9]{6}$/i.test(o.c)))throw Error()
+ for(const id of new Set(data.list.map(o=>o.family).filter(Boolean)))await prepare(id)
  record();list=data.list;selected=-1;build();view(false)
  }catch{alert('تعذر فتح المشروع. اختر ملف Space Studio صالحًا.')}finally{e.target.value=''}}
 on('new',()=>{record();list=[];selected=-1;build();view(true)})
 on('example',()=>{record();villa();build();view(false)})
 window.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape')view(plan);if(e.key==='Delete')$('del').click();if(e.ctrlKey&&e.key==='z')$('undo').click()}
-previews();library();villa();resize();build();view(false);new ResizeObserver(resize).observe(pane)
+const pendingSurfaces=new Set()
+function track(promise){
+ pendingSurfaces.add(promise)
+ promise.finally(()=>pendingSurfaces.delete(promise))
+}
+async function glb(){
+ const button=$('glb')
+ button.disabled=true
+ try{
+ await Promise.all([...pendingSurfaces])
+ if(!list.length)throw Error('أضف عناصر أولًا')
+ if(world.children.some(g=>g.children.some(m=>m.material.userData.failed)))throw Error('تعذّر تحميل إحدى الخامات')
+ const data=await new GLTFExporter().parseAsync(world,{binary:true,onlyVisible:true})
+ download(new Blob([data],{type:'model/gltf-binary'}),'Space.glb')
+ }catch(e){$('status').textContent=e.message}finally{button.disabled=false}
+}
+on('glb',glb)
+$('objects').onchange=e=>{selected=Number(e.target.value);outline();sync()}
+previews();setupLibraries();villa();resize();build();view(false);new ResizeObserver(resize).observe(pane)
