@@ -238,10 +238,16 @@ body:has(#grid) .tools{background:none;border:none;padding:0;box-shadow:none}
 #grid .thumb:hover img{transform:scale(1.05)}
 .bs-scientific-studio .workspace>.panel{border-radius:10px;box-shadow:none}
 .bs-scientific-studio #empty{gap:18px}
-.bs-samples{width:min(85%,380px);padding:10% 0}
-.bs-samples img,.bs-samples img:nth-child(2){width:39%;border-radius:6%;transform:skewY(20deg);border:0;box-shadow:-5px 4px #68503b,-18px 18px 25px #0006}
-.bs-samples img:nth-child(2){transform:skewY(20deg) translateY(-18%);box-shadow:-5px 4px #19191c,-18px 18px 25px #0006}
-.bs-samples img:last-child{box-shadow:-5px 4px #6d6259,-18px 18px 25px #0006;z-index:2}
+.bs-scientific-studio .bs-samples{width:min(96%,530px);padding:5% 0}
+.bs-samples img,.bs-samples img:nth-child(2){box-shadow:none;border:none;filter:drop-shadow(0 15px 10px #0005)}
+.bs-scientific-studio .bs-samples.single-finish{flex-direction:column;gap:18px;padding:0;animation:none}
+.bs-samples.single-finish :is(img,canvas){width:min(90%,350px,34vh);max-height:34vh;object-fit:contain}
+.bs-samples.single-finish strong{font-size:20px}
+.bs-scientific-studio .baked .swatch-sphere{background:none;box-shadow:none;width:min(140px,100%);filter:drop-shadow(0 4px 3px #0003)}
+.bs-scientific-studio .baked .swatch-sphere:after{display:none}
+.bs-scientific-studio .swatch[aria-current]{outline:2px solid var(--key)}
+.bs-scientific-studio .swatch span{font-weight:650}
+@media(min-width:1360px){html[data-palette] .bs-scientific-studio:not(.studio-expanded) .workspace{grid-template-columns:clamp(295px,23vw,375px) minmax(0,1fr) minmax(275px,22vw)}}
 .bs-start{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative}
 .bs-start a,html[data-palette] .bs-scientific-studio #empty button{background:var(--ice)!important;color:var(--navy)!important;border:0!important;text-decoration:none;font:600 14px/1.45 system-ui;padding:11px 17px;border-radius:8px}
 html[data-palette] .bs-scientific-studio #empty button{color:white!important;background:#ffffff1a!important;outline:1px solid #ffffff66}

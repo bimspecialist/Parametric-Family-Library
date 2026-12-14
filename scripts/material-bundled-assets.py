@@ -2,7 +2,7 @@
 import base64, hashlib, io, json, re, urllib.request, zipfile
 from pathlib import Path
 from PIL import Image
-PACKS=[("Wood001","Light wood 001","Wood","Approximation",1,0),("Fabric001","Woven fabric 001","Fabric","Approximation",1,0),("Concrete040","Concrete 040","Concrete","Surface photogrammetry",1.4,0),("Marble006","Dark marble 006","Stone","Procedural",1,0),("Metal010","Brushed steel 010","Metal","Procedural",1,1)]
+PACKS=[("Wood049","Wood 049","Wood","PBR",1,0),("Wood001","Light wood 001","Wood","Approximation",1,0),("Fabric001","Woven fabric 001","Fabric","Approximation",1,0),("Concrete040","Concrete 040","Concrete","Surface photogrammetry",1.4,0),("Marble006","Dark marble 006","Stone","Procedural",1,0),("Metal010","Brushed steel 010","Metal","Procedural",1,1)]
 KEYS={"color":"base","normalgl":"normal","roughness":"roughness","metalness":"metalness","ambientocclusion":"ao","displacement":"bump"}
 root=Path("assets/material-bundled");root.mkdir(parents=True,exist_ok=True)
 catalog=[];audit=[]
@@ -40,4 +40,8 @@ for asset,name,category,technique,scale,metal in PACKS:
 (root/"index.js").write_text("window.BIMBundledCatalog="+json.dumps(catalog,separators=(",",":"))+";\n")
 (root/"provenance.json").write_text(json.dumps(audit,indent=2)+"\n")
 assert sum(p.stat().st_size for p in root.iterdir())<=42000000
-print("PASS five CC0 local map packs")
+print("PASS six CC0 local map packs")
+
+# Bake the gallery before packaging, including synthetic finishes.
+import subprocess
+subprocess.run(["node","scripts/render-swatches.cjs"],check=True)

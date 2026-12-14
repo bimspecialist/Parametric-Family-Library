@@ -113,8 +113,8 @@ function decorateStudio(){
   info.before(help);help.append(title,info);
  }
  const empty=$('empty'),holder=make('div','bs-samples');
- for(const id of ['Wood001','Marble006','Fabric001']){
-  const img=new Image();img.src='assets/material-bundled/'+id+'.jpg';img.alt='';holder.append(img);
+ for(const id of ['Wood049','Marble006','Metal010']){
+  const img=new Image();img.src='assets/material-bundled/'+id+'-sphere.webp';img.alt='';holder.append(img);
  }
  empty.prepend(holder);
  const actions=make('div','bs-start'),browse=make('a','bs-browse'),upload=make('button','bs-load');
