@@ -17,11 +17,16 @@ node - "$URL" <<'JS'
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const url=process.argv[2],base=path.resolve('_site'),home=path.join(base,'index.html');
 let html=fs.readFileSync(home,'utf8');
-const old='href="downloads/BIM-Specialist-Offline.zip"';
-assert.equal(html.split(old).length,2,'Expected exactly one existing offline download link');
-html=html.replace(old,'href="'+url+'"');
+// Remove only the full-library offline download UI, not individual model exports.
+const offlineAnchor='<a id="offline" class="offline" href="downloads/BIM-Specialist-Offline.zip" download>Download offline ZIP</a>';
+const offlineHandler="$('offline').textContent=tr('Download offline ZIP','تحميل المكتبة ZIP');$('offline').hidden=location.protocol==='file:';";
+assert.equal(html.split(offlineAnchor).length,2,'Expected exactly one existing offline download button');
+assert.equal(html.split(offlineHandler).length,2,'Expected exactly one existing offline button localization handler');
+html=html.replace(offlineAnchor,'').replace(offlineHandler,'');
 fs.writeFileSync(home,html);
-assert(html.includes(url));
+assert(!html.includes('id="offline"'),'Full-library offline button remains');
+assert(!html.includes("$('offline')"),'Orphaned offline UI handler remains');
+assert(!html.includes('BIM-Specialist-Offline.zip')&&!html.includes(url),'Public full-library download link remains');
 assert(html.includes('name="google-adsense-account" content="ca-pub-5386218928692257"'));
 assert(!html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),'Live ad script must not be injected');
 assert(fs.existsSync(path.join(base,'ads.txt')));
@@ -32,7 +37,7 @@ for(const item of catalog.flatMap(f=>f.variants||[f]))for(const key of ['url','p
 for(const item of catalog)assert(fs.existsSync(path.join(base,item.preview)),item.preview);
 assert(!fs.existsSync(path.join(base,'downloads','BIM-Specialist-Offline.zip')),'Large archive must not be served by Render');
 assert(!fs.existsSync(path.join(base,'_worker.js')),'Cloudflare runtime must not be published');
-console.log('PASS Render staged catalog, links, static assets, AdSense metadata and external offline download.');
+console.log('PASS Render staged catalog, links, static assets, AdSense metadata, no public full-library ZIP button.');
 JS
 
 node scripts/render-public-pages.cjs _site
