@@ -21,7 +21,7 @@ jobs:
       - run: node --check scripts/render-public-pages.cjs
       - run: bash scripts/render-build.sh
         env:
-          WEB3FORMS_ACCESS_KEY: '00000000-0000-0000-0000-000000000001' # test only, intercepted; never sent
+          GOOGLE_CONTACT_WEB_APP_URL: 'https://script.google.com/macros/s/TEST_ONLY/exec' # intercepted in QA; never submitted
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - name: Verify public policy navigation and language settings
@@ -54,27 +54,34 @@ jobs:
               }
               await p.goto('http://127.0.0.1:8123/privacy.html?lang=en');
               assert.equal(await p.locator('header').evaluate(e=>getComputedStyle(e,'::after').display),'none');
+              await p.route('https://script.google.com/macros/s/TEST_ONLY/exec*',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Mock Apps Script</title><p id="mock">Mock contact form</p>'}));
               await p.goto('http://127.0.0.1:8123/contact.html?lang=en');
-              await p.locator('#bs-contact-fields').waitFor();
-              assert(await p.locator('#cf-name').isEnabled());
-              let calls=0;
-              await p.route('https://api.web3forms.com/submit',async route=>{
-                calls++;const payload=route.request().postDataJSON();assert.equal(payload.name,'QA Test');assert.equal(payload.email,'qa@example.com');assert.equal(payload.message,'Mock contact test');assert.equal(payload.access_key,'00000000-0000-0000-0000-000000000001');assert(!JSON.stringify(payload).includes('gmail.com'));
-                await route.fulfill({status:calls===1?429:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({success:calls!==1})});
-              });
-              await p.locator('#cf-name').fill('QA Test');await p.locator('#cf-email').fill('qa@example.com');await p.locator('#cf-subject').fill('QA');await p.locator('#cf-message').fill('Mock contact test');await p.locator('[name=privacy_ack]').check();
-              await p.locator('#bs-contact-form button').click();
-              await p.waitForFunction(()=>document.querySelector('#cf-status').textContent.includes('Unable to send'));
-              assert.equal(await p.locator('#cf-message').inputValue(),'Mock contact test');
-              await p.locator('#bs-contact-form button').click();
-              await p.waitForFunction(()=>document.querySelector('#cf-status').textContent.includes('Message accepted'));
-              assert.equal(calls,2);assert.equal(await p.locator('#cf-message').inputValue(),'');
-              await p.unroute('https://api.web3forms.com/submit');
+              await p.frameLocator('#contact-frame').locator('#mock').waitFor();
+              assert.equal(await p.locator('#contact-frame').getAttribute('src'),'https://script.google.com/macros/s/TEST_ONLY/exec?lang=en');
+              await p.selectOption('#primary-language','ar');
+              await p.waitForFunction(()=>document.querySelector('#contact-frame').getAttribute('src').endsWith('?lang=ar'));
+              assert.equal(await p.locator('#contact-open').getAttribute('href'),'https://script.google.com/macros/s/TEST_ONLY/exec?lang=ar');
+              const fs=require('node:fs'),path=require('node:path');
+              const catalog=JSON.parse(fs.readFileSync('_site/families.json','utf8'));
+              const designs=catalog.flatMap(f=>f.variants||[f]);
+              for(const f of designs){
+                const h=fs.readFileSync(path.join('_site',f.url),'utf8');
+                assert(!/Design sources\s*(?:&amp;|&)\s*requirements|id="bs-sources"|href="#bs-sources"/i.test(h),f.id);
+                assert(h.includes('id="bs-verification"'),f.id+' verification missing');
+              }
+              for(const f of [designs[0],designs.at(-1)]){
+                await p.goto('http://127.0.0.1:8123/'+f.url+'?lang=en&lang2=');
+                assert.equal(await p.locator('#bs-sources').count(),0);
+                assert(await p.locator('#bs-verification').isVisible());
+                assert(await p.locator('#bs-description').isVisible());
+                assert(await p.locator('#bs-dimensions').isVisible());
+              }
+              console.log('Checked all '+designs.length+' catalog design pages and representative browser views; mock contact embedding only.');
               await p.setViewportSize({width:390,height:844});
               await p.goto('http://127.0.0.1:8123/privacy.html?lang=ar');assert(await p.locator('[data-policy-language="ar"]').isVisible());
               assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               assert((await (await fetch('http://127.0.0.1:8123/ads.txt')).text()).includes('pub-5386218928692257'));
-              console.log('PASS: homepage catalog, absent offline ZIP control, four policy pages, multilingual navigation, mobile layout, fixed header, hidden recipient and simulated submission success/failure');
+              console.log('PASS: homepage catalog, absent offline ZIP control, four policy pages, multilingual navigation, mobile layout, fixed header, hidden recipient and Google Apps Script embedding (mock), all family source sections removed');
             }finally{await browser?.close();server.kill();}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
