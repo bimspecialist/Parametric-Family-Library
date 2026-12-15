@@ -1,0 +1,70 @@
+name: Prepare validated Render release candidate
+on:
+  workflow_dispatch:
+    inputs:
+      qa_run_id:
+        description: Successful main "Build gallery previews (QA only)" workflow run ID
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: render-candidate-publication
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.qa_run_id }}
+    steps:
+      - name: Verify exact successful source QA run
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > "$RUNNER_TEMP/qa-run.json"
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])
+          r=json.loads((p/"qa-run.json").read_text())
+          assert r["status"]=="completed" and r["conclusion"]=="success", "QA run not successful"
+          assert r["head_branch"]=="main" and r["head_repository"]["full_name"]==os.environ["GITHUB_REPOSITORY"], "Not an approved main source"
+          assert r["path"]==".github/workflows/pages.yml", "Unexpected workflow"
+          sha=r["head_sha"]
+          assert re.fullmatch(r"[a-f0-9]{40}",sha)
+          with open(os.environ["GITHUB_ENV"],"a") as f: f.write("SOURCE_SHA="+sha+"\n")
+          PY
+      - name: Recover already-tested release archive
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/candidate"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name github-pages --dir "$RUNNER_TEMP/candidate"
+          python3 - <<'PY'
+          import os,tarfile,shutil
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"candidate"
+          with tarfile.open(p/"artifact.tar","r:*") as t:
+              members=[m for m in t.getmembers() if m.name.removeprefix("./")=="downloads/BIM-Specialist-Offline.zip"]
+              assert len(members)==1 and members[0].isfile(), "Missing tested archive"
+              assert 0<members[0].size<2_000_000_000, "Archive size outside limits"
+              with t.extractfile(members[0]) as src, (p/"BIM-Specialist-Offline.zip").open("wb") as dst:
+                  shutil.copyfileobj(src,dst)
+          PY
+          unzip -tq "$RUNNER_TEMP/candidate/BIM-Specialist-Offline.zip"
+      - name: Produce immutable checksum-pinned candidate
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/candidate"
+          TAG="render-library-$(date -u +%F)-${SOURCE_SHA:0:12}-${RUN_ID}"
+          SHA256="$(sha256sum BIM-Specialist-Offline.zip | cut -d' ' -f1)"
+          export TAG SHA256
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          Path("render-release.json").write_text(json.dumps({"tag":os.environ["TAG"],"sha256":os.environ["SHA256"],"sourceCommit":os.environ["SOURCE_SHA"]},indent=2)+"\n")
+          PY
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "Validated Render candidate $TAG" --notes "Source QA run $RUN_ID; requires Render staging acceptance and explicit manifest promotion. Not deployed automatically." BIM-Specialist-Offline.zip render-release.json
+          cat render-release.json
