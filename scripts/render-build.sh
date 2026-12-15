@@ -78,6 +78,25 @@ JS
 # Metadata, navigation, original guidance, and catalog completeness.
 node scripts/render-release-quality.cjs _site
 
+# Search Console verification is public metadata, not a credential.
+# Keep it in every promoted release; preserve existing AdSense verification.
+node - <<'JS'
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const p='_site/index.html',token="-i4jAMVdaTflk_umnPm5NRQEIzhF9HLPTMTNqzYUUT8";
+const tag='<meta name="google-site-verification" content="'+token+'" />';
+let h=fs.readFileSync(p,'utf8');
+assert.equal((h.match(/<\/head\s*>/gi)||[]).length,1,'Expected one closing head');
+const head=h.match(/<head\b[^>]*>[\s\S]*?<\/head\s*>/i);
+assert(head,'Missing HTML head');
+assert(!/name\s*=\s*["']google-site-verification["']/i.test(head[0]),'Existing Search Console tag requires review');
+h=h.replace(/<\/head\s*>/i,tag+'\n</head>');
+fs.writeFileSync(p,h);
+assert(h.match(/<head\b[^>]*>[\s\S]*?<\/head\s*>/i)[0].includes(tag));
+assert(h.includes('name="google-adsense-account" content="ca-pub-5386218928692257"'));
+console.log('PASS Search Console ownership metadata in homepage head; AdSense metadata preserved.');
+JS
+
+
 # Do not expose the project's repository or alternate GitHub Pages address in the Render release.
 # Scan generated HTML, scripts, styles, metadata and public documentation, not only the catalog.
 node - <<'JS'
