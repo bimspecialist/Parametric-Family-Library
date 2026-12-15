@@ -1,8 +1,8 @@
 name: Render policy release QA
 on:
   push:
-    branches: ['commercial/render-library']
-    paths: ['.github/workflows/render-policy-qa.yml','scripts/render-public-pages.cjs','scripts/render-build.sh','scripts/family-page-details.cjs','scripts/family-page-details-qa.cjs']
+    branches: ['commercial/render-library','commercial/render-quality-20261215']
+    paths: ['.github/workflows/render-policy-qa.yml','scripts/render-public-pages.cjs','scripts/render-build.sh','scripts/family-page-details.cjs','scripts/family-page-details-qa.cjs','scripts/render-release.json','scripts/render-release-quality.cjs','scripts/render-static-acceptance.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,9 +19,12 @@ jobs:
         with:
           node-version: '22'
       - run: node --check scripts/render-public-pages.cjs && node --check scripts/family-page-details.cjs && node --check scripts/family-page-details-qa.cjs
+      - run: node --check scripts/render-release-quality.cjs
       - run: bash scripts/render-build.sh
         env:
           GOOGLE_CONTACT_WEB_APP_URL: 'https://script.google.com/macros/s/TEST_ONLY/exec' # intercepted in QA; never submitted
+      - name: Verify every staged HTML page and local reference
+        run: python3 scripts/render-static-acceptance.py _site
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - name: Verify public policy navigation and language settings
@@ -52,6 +55,22 @@ jobs:
                 const html=await (await fetch('http://127.0.0.1:8123/'+file)).text();
                 assert(!/bimspecialist\.support@gmail\.com|mailto:/i.test(html),'Recipient leaked: '+file);
               }
+              for(const page of ['knowledge.html','asset-rights.html']){
+                const r=await p.goto('http://127.0.0.1:8123/'+page+'?lang=en');
+                assert.equal(r.status(),200);
+                for(const l of ['ar','zh','es','en']){
+                  await p.selectOption('#primary-language',l);
+                  assert(await p.locator('[data-policy-language="'+l+'"]').isVisible());
+                }
+                await p.setViewportSize({width:390,height:844});
+                assert(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'mobile overflow '+page);
+                await p.setViewportSize({width:1280,height:800});
+              }
+              await p.goto('http://127.0.0.1:8123/catalog-index.html');
+              assert((await p.locator('a[href*="families/"]').count())>=200,'missing static catalog links');
+              assert.equal(await p.locator('link[rel="canonical"]').count(),1);
+              await p.goto('http://127.0.0.1:8123/404.html');
+              assert((await p.locator('meta[name="robots"]').getAttribute('content')).includes('noindex'));
               await p.goto('http://127.0.0.1:8123/privacy.html?lang=en');
               assert.equal(await p.locator('header').evaluate(e=>getComputedStyle(e,'::after').display),'none');
               await p.route('https://script.google.com/macros/s/TEST_ONLY/exec*',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Mock Apps Script</title><p id="mock">Mock contact form</p>'}));
