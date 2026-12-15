@@ -1,0 +1,76 @@
+name: Audit live Render public routes
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/render-live-audit.yml']
+permissions:
+  contents: read
+concurrency:
+  group: render-live-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Public HTTP acceptance (read only)
+        run: |
+          python3 - <<'PY'
+          import json,re,time,urllib.request,urllib.error,xml.etree.ElementTree as ET
+          from urllib.parse import urlsplit
+          base="https://bim-specialist-library.onrender.com/"
+          limit=15_000_000
+          def get(path, allow404=False):
+              start=time.monotonic()
+              req=urllib.request.Request(base+path,headers={"User-Agent":"BIM-Specialist-public-release-audit/1.0","Accept-Encoding":"identity"})
+              try:
+                  response=urllib.request.urlopen(req,timeout=20)
+              except urllib.error.HTTPError as e:
+                  if allow404 and e.code==404:
+                      print("HTTP 404 expected",path,flush=True)
+                      return None, {}
+                  raise
+              with response as r:
+                  raw=r.read(limit+1)
+                  assert len(raw)<=limit,"Public response exceeds audit cap"
+                  assert r.status==200 and urlsplit(r.geturl()).netloc==urlsplit(base).netloc,(path,r.status,r.geturl())
+                  print("HTTP",r.status,path or "/",len(raw),"bytes",round(time.monotonic()-start,2),"s",flush=True)
+                  return raw.decode("utf-8"),dict(r.headers)
+          for attempt in range(4):
+              try:
+                  sitemap,headers=get("sitemap.xml")
+                  root=ET.fromstring(sitemap)
+                  break
+              except Exception as e:
+                  print("New sitemap not available, attempt",attempt+1,type(e).__name__,flush=True)
+                  if attempt==3: raise
+                  time.sleep(15)
+          ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
+          locs=[n.text for n in root.findall("s:url/s:loc",ns)]
+          assert len(locs)>=200 and len(locs)==len(set(locs))
+          assert all(u.startswith(base) for u in locs)
+          print("Sitemap public:",len(locs),"canonical URLs")
+          ads,_=get("ads.txt")
+          assert ads.strip()=="google.com, pub-5386218928692257, DIRECT, f08c47fec0942fa0"
+          robots,_=get("robots.txt")
+          assert "Sitemap: "+base+"sitemap.xml" in robots
+          home,headers=get("")
+          assert 'ca-pub-5386218928692257' in home and 'rel="canonical"' in home
+          print("Observed home security headers:",json.dumps({k:v for k,v in headers.items() if k.lower() in ["x-content-type-options","x-frame-options","referrer-policy","content-security-policy","strict-transport-security","permissions-policy"]}))
+          catalog,_=get("families.json")
+          c=json.loads(catalog)
+          designs=[v for f in c for v in f.get("variants",[f])]
+          pages=["about.html","privacy.html","terms.html","contact.html","knowledge.html","asset-rights.html","catalog-index.html","material-studio.html","space-studio.html",designs[0]["url"],designs[-1]["url"]]
+          for p in pages:
+              html,_=get(p)
+              assert 'rel="canonical"' in html,p
+              assert not re.search(r"bimspecialist\.support@gmail\.com|github\.com/bimspecialist|bimspecialist\.github\.io",html,re.I),p
+              assert "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" not in html,p
+              if p=="contact.html":
+                  assert re.search(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec",html),"Contact app missing"
+                  assert "TEST_ONLY" not in html,"Mock app published"
+          missing,_=get("bim-specialist-audit-missing-route-20261215",allow404=True)
+          assert missing is None,"Missing route returns successful HTTP status"
+          print("PASS public HTTPS access, ads.txt, robots, sitemap, representative pages, actual contact URL configured, and missing route HTTP 404. No email was submitted.")
+          PY
