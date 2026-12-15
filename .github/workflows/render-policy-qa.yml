@@ -20,6 +20,8 @@ jobs:
           node-version: '22'
       - run: node --check scripts/render-public-pages.cjs
       - run: bash scripts/render-build.sh
+        env:
+          WEB3FORMS_ACCESS_KEY: '00000000-0000-0000-0000-000000000001' # test only, intercepted; never sent
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - name: Verify public policy navigation and language settings
@@ -46,11 +48,33 @@ jobs:
               await p.selectOption('#secondary-language','ar');assert(await p.locator('[data-policy-language="ar"]').isVisible());
               for(const file of ['about.html','contact.html','terms.html','custom-family.html','material-studio.html']){
                 const r=await p.goto('http://127.0.0.1:8123/'+file);assert.equal(r.status(),200);assert(await p.locator('.bs-policy-nav').count());}
+              for(const file of ['privacy.html','contact.html','custom-family.html']){
+                const html=await (await fetch('http://127.0.0.1:8123/'+file)).text();
+                assert(!/bimspecialist\.support@gmail\.com|mailto:/i.test(html),'Recipient leaked: '+file);
+              }
+              await p.goto('http://127.0.0.1:8123/privacy.html?lang=en');
+              assert.equal(await p.locator('header').evaluate(e=>getComputedStyle(e,'::after').display),'none');
+              await p.goto('http://127.0.0.1:8123/contact.html?lang=en');
+              await p.locator('#bs-contact-fields').waitFor();
+              assert(await p.locator('#cf-name').isEnabled());
+              let calls=0;
+              await p.route('https://api.web3forms.com/submit',async route=>{
+                calls++;const payload=route.request().postDataJSON();assert.equal(payload.name,'QA Test');assert.equal(payload.email,'qa@example.com');assert.equal(payload.message,'Mock contact test');assert.equal(payload.access_key,'00000000-0000-0000-0000-000000000001');assert(!JSON.stringify(payload).includes('gmail.com'));
+                await route.fulfill({status:calls===1?429:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({success:calls!==1})});
+              });
+              await p.locator('#cf-name').fill('QA Test');await p.locator('#cf-email').fill('qa@example.com');await p.locator('#cf-subject').fill('QA');await p.locator('#cf-message').fill('Mock contact test');await p.locator('[name=privacy_ack]').check();
+              await p.locator('#bs-contact-form button').click();
+              await p.waitForFunction(()=>document.querySelector('#cf-status').textContent.includes('Unable to send'));
+              assert.equal(await p.locator('#cf-message').inputValue(),'Mock contact test');
+              await p.locator('#bs-contact-form button').click();
+              await p.waitForFunction(()=>document.querySelector('#cf-status').textContent.includes('Message accepted'));
+              assert.equal(calls,2);assert.equal(await p.locator('#cf-message').inputValue(),'');
+              await p.unroute('https://api.web3forms.com/submit');
               await p.setViewportSize({width:390,height:844});
               await p.goto('http://127.0.0.1:8123/privacy.html?lang=ar');assert(await p.locator('[data-policy-language="ar"]').isVisible());
               assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               assert((await (await fetch('http://127.0.0.1:8123/ads.txt')).text()).includes('pub-5386218928692257'));
-              console.log('PASS: homepage catalog, absent offline ZIP control, four policy pages, multilingual navigation and mobile layout');
+              console.log('PASS: homepage catalog, absent offline ZIP control, four policy pages, multilingual navigation, mobile layout, fixed header, hidden recipient and simulated submission success/failure');
             }finally{await browser?.close();server.kill();}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
