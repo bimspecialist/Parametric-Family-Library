@@ -93,5 +93,15 @@ write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http
 const sha=f=>crypto.createHash('sha256').update(fs.readFileSync(filename(f))).digest('hex');
 const byCover=new Map();for(const d of designs){const k=sha(d.preview);byCover.set(k,(byCover.get(k)||0)+1);}
 const report={catalogCards:catalog.length,designRoutes:designs.length,sitemapUrls:urls.length,missingEnvelope,descriptionFallback,sharedDescriptionGroups:[...descFreq.values()].filter(n=>n>1).length,identicalPreviewFileGroups:[...byCover.values()].filter(n=>n>1).length,licenseMetadata:licenseStatus,spaceStudioHtmlBytesSaved:optimizedBytes,disclaimer:'Duplicate text or preview bytes are screening signals only. Geometry/visual/Revit/rights approval requires separate evidence.'};
+// Exclude the uncompiled source template from the public static output only.
+// build-space.cjs emits space-studio.html from this template; it is not a runtime route.
+const sourceTemplate='assets/space.html';
+if(fs.existsSync(filename(sourceTemplate))){
+ const raw=read(sourceTemplate);
+ assert(raw.includes('LOGO_SRC')&&raw.includes('/*APP*/'),'Refusing to remove unexpected space template');
+ assert(fs.existsSync(filename('space-studio.html')),'Compiled studio missing');
+ fs.unlinkSync(filename(sourceTemplate));
+ console.log('PASS excluded uncompiled Space Studio source template from published assets; source repository unchanged');
+}
 const otherHtml=[];function walk(d){for(const x of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,x.name);if(x.isDirectory())walk(p);else if(x.isFile()&&p.endsWith('.html')){const k=path.relative(base,p).split(path.sep).join('/');if(!inventory.has(k)&&k!=='404.html')otherHtml.push(k);}}}walk(base);report.otherHtml=otherHtml;
 console.log('PASS release SEO inventory: '+JSON.stringify(report));
