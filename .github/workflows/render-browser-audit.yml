@@ -1,0 +1,97 @@
+name: Live browser and provenance acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/render-browser-audit.yml']
+permissions:
+  contents: read
+concurrency:
+  group: live-browser-audit
+  cancel-in-progress: false
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify actual public browser sessions and material manifest
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+          const origin='https://bim-specialist-library.onrender.com/';
+          (async()=>{
+            const catalog=await (await fetch(origin+'families.json')).json();
+            const designs=catalog.flatMap(f=>f.variants||[f]);
+            const provenance=await (await fetch(origin+'assets/material-bundled/provenance.json')).json();
+            assert(Array.isArray(provenance)&&provenance.length>0);
+            for(const x of provenance){
+              assert(x.source?.provider==='ambientCG'&&x.source?.license==='CC0-1.0'&&/^https:\/\/ambientcg\.com\//.test(x.source.url));
+              assert(/^[a-f0-9]{64}$/.test(x.archive_sha256)&&Object.values(x.map_sha256).every(h=>/^[a-f0-9]{64}$/.test(h)));
+            }
+            console.log('PASS documented texture provenance metadata: '+provenance.length+' packs (not independent rights verification)');
+            const b=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            const summary=[];
+            try{
+              for(const width of [390,1280]){
+                const ctx=await b.newContext({viewport:{width,height:844},deviceScaleFactor:1});
+                const p=await ctx.newPage();
+                for(const route of ['','knowledge.html','contact.html',designs[0].url]){
+                  const errors=[];const handler=e=>errors.push(e.message);
+                  p.on('pageerror',handler);
+                  const t=Date.now();
+                  const r=await p.goto(origin+route,{waitUntil:'load',timeout:45000});
+                  assert.equal(r.status(),200,route);
+                  if(route==='') await p.waitForSelector('#grid .card',{timeout:20000});
+                  if(route==='contact.html'){
+                    await p.locator('#contact-frame').scrollIntoViewIfNeeded();
+                    let form=null;
+                    for(let i=0;i<40;i++){
+                      for(const f of p.frames()){
+                        if(await f.locator('input#name,input[name="name"]').count()&&await f.locator('#question').count()){form=f;break}
+                      }
+                      if(form&&!(await form.locator('#question').textContent()).trim())form=null;
+                      if(form)break;
+                      await p.waitForTimeout(500);
+                    }
+                    assert(form,'Actual embedded Google Apps Script form/challenge not available');
+                    assert(await form.locator('button#send').isEnabled(),'Send disabled after initialization');
+                    assert(await form.locator('#privacy').count(),'Missing privacy checkbox');
+                    assert(!(await form.locator('body').innerText()).toLowerCase().includes('bimspecialist.support@gmail.com'),'Support address visible inside form');
+                    await form.locator('input#name,input[name="name"]').first().fill('Browser validation only');
+                    assert.equal(await form.locator('#form').evaluate(e=>e.checkValidity()),false,'Incomplete form should be invalid');
+                    console.log('PASS actual embedded contact form, challenge, hidden recipient, incomplete form validation at '+width+'px; no mail sent');
+                  }
+                  if(route===designs[0].url){
+                    await p.locator('#bs-description').waitFor({state:'visible'});
+                    assert(await p.locator('canvas').first().isVisible());
+                  }
+                  const perf=await p.evaluate(()=>({
+                    scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,
+                    navigationMs:Math.round(performance.getEntriesByType('navigation')[0]?.duration||0),
+                    transferBytes:performance.getEntriesByType('resource').reduce((n,x)=>n+x.transferSize,0)+(performance.getEntriesByType('navigation')[0]?.transferSize||0),
+                    resources:performance.getEntriesByType('resource').length,
+                    missingImages:[...document.images].filter(x=>x.complete&&x.naturalWidth===0&&x.getAttribute('src')).length
+                  }));
+                  summary.push({width,route:route||'/',elapsedMs:Date.now()-t,...perf,pageErrors:errors.slice(0,5)});
+                  p.off('pageerror',handler);
+                }
+                await ctx.close();
+              }
+              console.log('LIVE BROWSER SAMPLE '+JSON.stringify(summary));
+              fs.writeFileSync('live-browser-report.json',JSON.stringify(summary,null,2));
+              const broken=summary.filter(x=>x.scrollWidth>x.viewport+2||x.missingImages||x.pageErrors.length);
+              assert.deepEqual(broken,[],'Investigate overflow, failed images or runtime errors in the sampled pages');
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-browser-report
+          path: live-browser-report.json
+          if-no-files-found: ignore
