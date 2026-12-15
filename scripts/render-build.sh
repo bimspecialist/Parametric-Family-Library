@@ -41,3 +41,36 @@ console.log('PASS Render staged catalog, links, static assets, AdSense metadata,
 JS
 
 node scripts/render-public-pages.cjs _site
+
+# Apply presentation-only changes to every generated design in the pinned archive.
+node - <<'JS'
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const base=path.resolve('_site');
+const catalog=JSON.parse(fs.readFileSync(path.join(base,'families.json'),'utf8'));
+const designs=catalog.flatMap(f=>f.variants||[f]);
+const target=new Set(designs.map(f=>path.resolve(base,f.url)));
+assert.equal(target.size,designs.length,'Duplicate catalog route');
+let changed=0,verified=0;
+for(const p of target){
+ assert(p.startsWith(base+path.sep)&&fs.existsSync(p),p);
+ let h=fs.readFileSync(p,'utf8');
+ const start='<div class="bs-detail-card" id="bs-sources"><h3>Design sources & requirements';
+ const end='<h3>Verification / حالة التحقق</h3>';
+ if(h.includes(start)){
+   const a=h.indexOf(start),b=h.indexOf(end,a);
+   assert(b>a&&h.indexOf(start,a+1)===-1,p+' unexpected source markup');
+   h=h.slice(0,a)+'<div class="bs-detail-card" id="bs-verification">'+h.slice(b);
+   const old='<a href="#bs-sources">Sources / المصادر</a>';
+   assert.equal(h.split(old).length,2,p+' source navigation');
+   h=h.replace(old,'<a href="#bs-verification">Verification / حالة التحقق</a>');
+   fs.writeFileSync(p,h);changed++;
+ }
+ assert(!/Design sources\s*(?:&amp;|&)\s*requirements|id="bs-sources"|href="#bs-sources"/i.test(h),p+' stale source section');
+ assert(h.includes('id="bs-verification"')&&h.includes('class="bs-verification"')&&h.includes('Technical evidence'),p+' verification lost');
+ for(const id of ['bs-family-details','bs-compare','bs-description','bs-dimensions'])assert(h.includes('id="'+id+'"'),p+' missing '+id);
+ verified++;
+}
+function walk(d){for(const x of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,x.name);if(x.isDirectory())walk(p);else if(x.isFile()&&p.endsWith('.html')){const h=fs.readFileSync(p,'utf8');assert(!/<h[1-6][^>]*>\s*Design sources\s*(?:&amp;|&)\s*requirements/i.test(h),p+' unexpected legacy public heading');}}}
+walk(base);
+console.log('PASS removed design sources from '+changed+' pages; verified '+verified+' catalog design routes; retained verification, descriptions and dimensions.');
+JS
