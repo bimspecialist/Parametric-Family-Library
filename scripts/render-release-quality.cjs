@@ -50,7 +50,7 @@ function headEdit(h,fn){
 }
 function addHead(h,part){return headEdit(h,(s,explicit)=>explicit?s.replace(/<\/head\s*>/i,()=>part+'</head>'):s+part);}
 function stripMeta(h){return headEdit(h,s=>s.replace(/<link\b(?=[^>]*\brel\s*=\s*["']canonical["'])[^>]*>/gi,'').replace(/<meta\b(?=[^>]*\b(?:name|property)\s*=\s*["'](?:description|og:title|og:description|og:url|og:image|og:type|referrer)["'])[^>]*>/gi,''));}
-function addFooter(h,p){if(/class=["'][^"']*\bbs-policy-nav\b/.test(h))return h;const n=nav(p);if(/<\/body\s*>/i.test(h))return h.replace(/<\/body\s*>/i,()=>n+'</body>');assert(/<\/html\s*>/i.test(h),p+' missing close html');return h.replace(/<\/html\s*>/i,()=>n+'</html>');}
+function addFooter(h,p){if(/class=["'][^"']*\bbs-policy-nav\b/.test(h)){return h.replace(/(<nav\b[^>]*class="bs-policy-nav"[^>]*>[\s\S]*?)(<\/nav>)/i,(_all,a,b)=>a+'<a href="'+esc(rel(p,'catalog-index.html'))+'">All models / جميع التصاميم</a>'+b);}const n=nav(p);if(/<\/body\s*>/i.test(h))return h.replace(/<\/body\s*>/i,()=>n+'</body>');assert(/<\/html\s*>/i.test(h),p+' missing close html');return h.replace(/<\/html\s*>/i,()=>n+'</html>');}
 const inventory=new Map();for(const [p,[title,desc]] of Object.entries(sitePages)){assert(fs.existsSync(filename(p)),p);inventory.set(p,{title,desc,image:'assets/brand-logo.webp'});}
 let missingEnvelope=0,descriptionFallback=0;const descFreq=new Map(),licenseStatus={specified:0,unspecified:0};
 for(const d of designs){
@@ -61,25 +61,25 @@ for(const d of designs){
  if(!envelope)missingEnvelope++;if(!intro||/consult the generator controls/i.test(intro))descriptionFallback++;
  const norm=intro.toLowerCase();descFreq.set(norm,(descFreq.get(norm)||0)+1);
  const desc=[plain(d.title||d.id),intro&&intro.toLowerCase()!==plain(d.title||d.id).toLowerCase()?intro:'',envelope?'Recorded default mesh envelope: '+envelope+'.':'', 'Configure the concept model and inspect supported exports.'].filter(Boolean).join('. ').replace(/\.\./g,'.').slice(0,275);
- inventory.set(d.url,{title,desc,image:d.preview});
+ inventory.set(d.url,{title,desc,image:d.modelPreview&&fs.existsSync(filename(d.modelPreview))?d.modelPreview:d.preview});
  if(d.license||d.licence||d.licenseUrl)licenseStatus.specified++;else licenseStatus.unspecified++;
 }
 assert.equal(inventory.size,designs.length+Object.keys(sitePages).length);
 let optimizedBytes=0;
 for(const [p,m] of inventory){
- let h=read(p),oldBytes=Buffer.byteLength(h);const u=url(p),data=p==='index.html'?{'@context':'https://schema.org','@type':'WebSite',name:'BIM Specialist',url:u,description:m.desc}:{'@context':'https://schema.org','@type':'WebPage',name:m.title,url:u,description:m.desc,isPartOf:{'@type':'WebSite',name:'BIM Specialist',url:origin}};
+ let h=read(p);const u=url(p),data=p==='index.html'?{'@context':'https://schema.org','@type':'WebSite',name:'BIM Specialist',url:u,description:m.desc}:{'@context':'https://schema.org','@type':'WebPage',name:m.title,url:u,description:m.desc,isPartOf:{'@type':'WebSite',name:'BIM Specialist',url:origin}};
  assert(fs.existsSync(filename(m.image)),p+' missing OG asset');
- h=stripMeta(h);
+ h=stripMeta(h);h=headEdit(h,s=>s.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i,()=>'<title>'+esc(m.title)+'</title>'));
  const meta='<link rel="canonical" href="'+esc(u)+'"><meta name="description" content="'+esc(m.desc)+'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:type" content="website"><meta property="og:title" content="'+esc(m.title)+'"><meta property="og:description" content="'+esc(m.desc)+'"><meta property="og:url" content="'+esc(u)+'"><meta property="og:image" content="'+esc(url(m.image))+'"><script type="application/ld+json">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>';
  h=addHead(h,meta+'<style>'+css+'</style>');
  h=addFooter(h,p);
  if(p==='space-studio.html'){
   // Preserve texture bytes exactly; move bundled JPEGs out of the large HTML response
   // so they can be cached independently. No change to renderer or texture scale.
-  const re=/<script>const finishes=(\{[^;]+\});/;
-  if(re.test(h)){
-   h=h.replace(re,(all,json)=>{const old=JSON.parse(json),next={};for(const [k,v] of Object.entries(old)){assert(/^[A-Za-z0-9_-]+$/.test(k)&&v.startsWith('data:image/jpeg;base64,'),k);const f='assets/material-bundled/'+k+'.jpg';const a=Buffer.from(v.split(',')[1],'base64'),b=fs.readFileSync(filename(f));assert(a.equals(b),'Texture differs '+k);next[k]=f;}return '<script>const finishes='+JSON.stringify(next)+';';});
-   optimizedBytes=Math.max(0,oldBytes-Buffer.byteLength(h));
+  const re=/<script>const finishes=(\{[^\n]*?\});/;
+  if(h.includes('<script>const finishes={')){assert(re.test(h),'Unexpected embedded texture inventory');
+   h=h.replace(re,(all,json)=>{const old=JSON.parse(json),next={};for(const [k,v] of Object.entries(old)){assert(/^[A-Za-z0-9_-]+$/.test(k)&&v.startsWith('data:image/jpeg;base64,'),k);const f='assets/material-bundled/'+k+'.jpg';const a=Buffer.from(v.split(',')[1],'base64'),b=fs.readFileSync(filename(f));assert(a.equals(b),'Texture differs '+k);next[k]=f;}const replacement='<script>const finishes='+JSON.stringify(next)+';';optimizedBytes=Buffer.byteLength(all)-Buffer.byteLength(replacement);return replacement;});
+
   }
  }
  assert.equal((h.match(/rel="canonical"/g)||[]).length,1,p+' canonical count');
@@ -93,4 +93,5 @@ write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http
 const sha=f=>crypto.createHash('sha256').update(fs.readFileSync(filename(f))).digest('hex');
 const byCover=new Map();for(const d of designs){const k=sha(d.preview);byCover.set(k,(byCover.get(k)||0)+1);}
 const report={catalogCards:catalog.length,designRoutes:designs.length,sitemapUrls:urls.length,missingEnvelope,descriptionFallback,sharedDescriptionGroups:[...descFreq.values()].filter(n=>n>1).length,identicalPreviewFileGroups:[...byCover.values()].filter(n=>n>1).length,licenseMetadata:licenseStatus,spaceStudioHtmlBytesSaved:optimizedBytes,disclaimer:'Duplicate text or preview bytes are screening signals only. Geometry/visual/Revit/rights approval requires separate evidence.'};
+const otherHtml=[];function walk(d){for(const x of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,x.name);if(x.isDirectory())walk(p);else if(x.isFile()&&p.endsWith('.html')){const k=path.relative(base,p).split(path.sep).join('/');if(!inventory.has(k)&&k!=='404.html')otherHtml.push(k);}}}walk(base);report.otherHtml=otherHtml;
 console.log('PASS release SEO inventory: '+JSON.stringify(report));
