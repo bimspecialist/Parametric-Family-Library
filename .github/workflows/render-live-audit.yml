@@ -55,7 +55,16 @@ jobs:
           assert ads.strip()=="google.com, pub-5386218928692257, DIRECT, f08c47fec0942fa0"
           robots,_=get("robots.txt")
           assert "Sitemap: "+base+"sitemap.xml" in robots
-          home,headers=get("")
+          expected='<meta name="google-site-verification" content="-i4jAMVdaTflk_umnPm5NRQEIzhF9HLPTMTNqzYUUT8" />'
+          for attempt in range(4):
+              home,headers=get("")
+              head=re.search(r"<head\b[^>]*>[\s\S]*?</head\s*>",home,re.I)
+              if head and expected in head.group(0):
+                  break
+              if attempt==3:
+                  raise AssertionError("Search Console verification missing from public homepage head")
+              time.sleep(15)
+          print("PASS public Search Console verification tag in homepage head")
           assert 'ca-pub-5386218928692257' in home and 'rel="canonical"' in home
           print("Observed home security headers:",json.dumps({k:v for k,v in headers.items() if k.lower() in ["x-content-type-options","x-frame-options","referrer-policy","content-security-policy","strict-transport-security","permissions-policy"]}))
           catalog,_=get("families.json")
