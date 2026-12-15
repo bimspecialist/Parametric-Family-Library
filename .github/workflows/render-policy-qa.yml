@@ -76,6 +76,15 @@ jobs:
                 assert(await p.locator('#bs-description').isVisible());
                 assert(await p.locator('#bs-dimensions').isVisible());
               }
+              const checkLinks=async()=>{
+                const bad=await p.locator('a[href],area[href],form[action],button[formaction]').evaluateAll(nodes=>nodes.map(n=>n.href||n.action||n.formAction||'').filter(u=>/bimspecialist\/parametric-family-library|bimspecialist\.github\.io|github\.com\/bimspecialist(?:\/|$)/i.test(u)));
+                assert.deepEqual(bad,[],p.url()+' contains repository navigation');
+              };
+              for(const file of ['index.html','about.html','contact.html','privacy.html','terms.html','material-studio.html','custom-family.html','space-studio.html',designs[0].url,designs.at(-1).url]){
+                await p.goto('http://127.0.0.1:8123/'+file+'?lang=en&lang2=ar');
+                await checkLinks();
+              }
+              console.log('PASS representative browser navigation contains no project GitHub repository or alternate GitHub Pages link.');
               console.log('Checked all '+designs.length+' catalog design pages and representative browser views; mock contact embedding only.');
               await p.setViewportSize({width:390,height:844});
               await p.goto('http://127.0.0.1:8123/privacy.html?lang=ar');assert(await p.locator('[data-policy-language="ar"]').isVisible());
