@@ -2,7 +2,7 @@ name: Render policy release QA
 on:
   push:
     branches: ['commercial/render-library']
-    paths: ['.github/workflows/render-policy-qa.yml','scripts/render-public-pages.cjs','scripts/render-build.sh']
+    paths: ['.github/workflows/render-policy-qa.yml','scripts/render-public-pages.cjs','scripts/render-build.sh','scripts/family-page-details.cjs','scripts/family-page-details-qa.cjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check scripts/render-public-pages.cjs
+      - run: node --check scripts/render-public-pages.cjs && node --check scripts/family-page-details.cjs && node --check scripts/family-page-details-qa.cjs
       - run: bash scripts/render-build.sh
         env:
           GOOGLE_CONTACT_WEB_APP_URL: 'https://script.google.com/macros/s/TEST_ONLY/exec' # intercepted in QA; never submitted
