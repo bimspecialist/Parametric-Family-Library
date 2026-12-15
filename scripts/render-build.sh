@@ -74,3 +74,19 @@ function walk(d){for(const x of fs.readdirSync(d,{withFileTypes:true})){const p=
 walk(base);
 console.log('PASS removed design sources from '+changed+' pages; verified '+verified+' catalog design routes; retained verification, descriptions and dimensions.');
 JS
+
+# Do not expose the project's repository or alternate GitHub Pages address in the Render release.
+# Scan generated HTML, scripts, styles, metadata and public documentation, not only the catalog.
+node - <<'JS'
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const base=path.resolve('_site');
+const ownRepo=/(?:bimspecialist\s*\/\s*parametric-family-library|bimspecialist\.github\.io|github\.com\/bimspecialist(?:\/|["'\s?#<]|$))/i;
+const navLabels=/>\s*(?:Open project repository|Project repository|Public issue tracker(?: \(if available\))?|فتح مستودع المشروع|مستودع المشروع|打开项目代码库|项目代码库|Abrir repositorio|Repositorio del proyecto)\s*</i;
+function decode(s){return s.replace(/\\u002f|\\x2f|\\\//gi,'/').replace(/\\u002e|\\x2e/gi,'.').replace(/&#(?:x2f|47);/gi,'/').replace(/&#(?:x2e|46);/gi,'.').replace(/%2f/gi,'/').replace(/%2e/gi,'.').replace(/%3a/gi,':');}
+let files=0,html=0;const violations=[];
+function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(e.isFile()&&/\.(?:html?|js|mjs|cjs|json|css|md|txt|svg|xml|map)$/i.test(e.name)){files++;if(/\.html?$/i.test(e.name))html++;const s=decode(fs.readFileSync(p,'utf8'));const hit=s.match(ownRepo)||(/\.html?$/i.test(e.name)&&s.match(navLabels));if(hit)violations.push(path.relative(base,p)+': '+hit[0]);}}}
+walk(base);
+assert(html>=704,'Expected full design-page inventory');
+assert.equal(violations.length,0,'Public repository references remain:\n'+violations.slice(0,50).join('\n'));
+console.log('PASS no project GitHub repository URL or repository-navigation labels in '+html+' HTML pages and '+files+' total text assets; internal build archive URL not published.');
+JS
