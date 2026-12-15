@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Fixed, previously validated public release. No cloud credentials needed in Render.
-TAG=render-library-2026-12-14-3480280
-SHA=a36bbc427969d36812899f4d4d08ada6a940623265fedd7dbfb0482d75fc459b
+# Only explicitly promoted, checksum-pinned releases are served.
+PIN="$(node -e 'const m=require("./scripts/render-release.json");if(!/^render-library-[A-Za-z0-9._-]+$/.test(m.tag)||!/^[a-f0-9]{64}$/.test(m.sha256)||!/^[a-f0-9]{40}$/.test(m.sourceCommit))throw Error("Invalid release manifest");process.stdout.write(m.tag+" "+m.sha256)')"
+read -r TAG SHA <<< "$PIN"
 URL="https://github.com/bimspecialist/Parametric-Family-Library/releases/download/$TAG/BIM-Specialist-Offline.zip"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -74,6 +74,9 @@ function walk(d){for(const x of fs.readdirSync(d,{withFileTypes:true})){const p=
 walk(base);
 console.log('PASS removed design sources from '+changed+' pages; verified '+verified+' catalog design routes; retained verification, descriptions and dimensions.');
 JS
+
+# Metadata, navigation, original guidance, and catalog completeness.
+node scripts/render-release-quality.cjs _site
 
 # Do not expose the project's repository or alternate GitHub Pages address in the Render release.
 # Scan generated HTML, scripts, styles, metadata and public documentation, not only the catalog.
