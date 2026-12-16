@@ -77,7 +77,9 @@ jobs:
               assert not re.search(r"bimspecialist\.support@gmail\.com|github\.com/bimspecialist|bimspecialist\.github\.io",html,re.I),p
               assert "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" not in html,p
               if p=="contact.html":
-                  assert re.search(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec",html),"Contact app missing"
+                  assert 'id="native-contact"' in html,"Native contact form missing"
+                  assert "https://bim-specialist-contact-api.onrender.com" in html,"Contact API missing"
+                  assert 'id="contact-frame"' not in html,"Old iframe remains"
                   assert "TEST_ONLY" not in html,"Mock app published"
           missing,_=get("bim-specialist-audit-missing-route-20261215",allow404=True)
           assert missing is None,"Missing route returns successful HTTP status"
