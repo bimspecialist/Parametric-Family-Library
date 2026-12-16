@@ -39,8 +39,16 @@ jobs:
             try{
               for(const width of [390,1280]){
                 const ctx=await b.newContext({viewport:{width,height:844},deviceScaleFactor:1});
+                // Trial enforcement only inside the test browser; never changes public headers.
+                await ctx.addInitScript(()=>{window.__cspIssues=[];document.addEventListener('securitypolicyviolation',e=>window.__cspIssues.push({directive:e.effectiveDirective,blocked:e.blockedURI,disposition:e.disposition}));});
+                await ctx.route(origin+'**',async route=>{
+                  if(route.request().resourceType()!=='document')return route.continue();
+                  const response=await route.fetch();
+                  const headers={...response.headers(),'content-security-policy':"default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://bim-specialist-contact-api.onrender.com data: blob:; worker-src 'self' blob:; media-src 'self' data: blob:; frame-src 'self' blob:; upgrade-insecure-requests"};
+                  await route.fulfill({response,headers});
+                });
                 const p=await ctx.newPage();
-                for(const route of ['','knowledge.html','contact.html',designs[0].url]){
+                for(const route of ['','knowledge.html','contact.html',designs[0].url,...(width===1280?['material-studio.html','space-studio.html']:[])]){
                   const errors=[];const handler=e=>errors.push(e.message);
                   p.on('pageerror',handler);
                   const t=Date.now();
@@ -48,29 +56,29 @@ jobs:
                   assert.equal(r.status(),200,route);
                   if(route==='') await p.waitForSelector('#grid .card',{timeout:20000});
                   if(route==='contact.html'){
-                    await p.locator('#contact-frame').scrollIntoViewIfNeeded();
-                    let form=null;
-                    for(let i=0;i<40;i++){
-                      for(const f of p.frames()){
-                        if(await f.locator('input#name,input[name="name"]').count()&&await f.locator('#question').count()){form=f;break}
-                      }
-                      if(form&&!(await form.locator('#question').textContent()).trim())form=null;
-                      if(form)break;
-                      await p.waitForTimeout(500);
-                    }
-                    assert(form,'Actual embedded Google Apps Script form/challenge not available');
-                    assert(await form.locator('button#send').isEnabled(),'Send disabled after initialization');
-                    assert(await form.locator('#privacy').count(),'Missing privacy checkbox');
-                    assert(!(await form.locator('body').innerText()).toLowerCase().includes('bimspecialist.support@gmail.com'),'Support address visible inside form');
-                    await form.locator('input#name,input[name="name"]').first().fill('Browser validation only');
-                    assert.equal(await form.locator('#form').evaluate(e=>e.checkValidity()),false,'Incomplete form should be invalid');
-                    console.log('PASS actual embedded contact form, challenge, hidden recipient, incomplete form validation at '+width+'px; no mail sent');
+                    assert.equal(await p.locator('iframe').count(),0,'Legacy iframe');
+                    await p.waitForFunction(()=>document.querySelector('#contact-question')?.textContent.trim()&&!document.querySelector('#contact-send')?.disabled,{},{timeout:115000});
+                    assert(await p.locator('#contact-privacy').count(),'Missing privacy checkbox');
+                    assert(!(await p.locator('body').innerText()).toLowerCase().includes('bimspecialist.support@gmail.com'),'Support address visible');
+                    await p.locator('#contact-name').fill('Browser validation only');
+                    assert.equal(await p.locator('#native-contact').evaluate(e=>e.checkValidity()),false,'Incomplete form should be invalid');
+                    console.log('PASS native contact challenge and input validation at '+width+'px; no mail sent');
                   }
                   if(route===designs[0].url){
                     await p.locator('#bs-description').waitFor({state:'visible'});
                     assert(await p.locator('canvas').first().isVisible());
                   }
+                  if(route===designs[0].url){
+                    const [dl]=await Promise.all([p.waitForEvent('download',{timeout:20000}),p.locator('#obj').click()]);
+                    assert(fs.statSync(await dl.path()).size>0,'Empty OBJ download');
+                  }
+                  if(route==='material-studio.html'){
+                    await p.locator('#material-origin').selectOption('licensed');
+                    assert.equal(await p.locator('.swatch[data-pack]').count(),provenance.length);
+                  }
+                  if(route==='space-studio.html')await p.locator('#objects').waitFor({state:'visible'});
                   const perf=await p.evaluate(()=>({
+                    cspIssues:window.__cspIssues||[],
                     scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,
                     navigationMs:Math.round(performance.getEntriesByType('navigation')[0]?.duration||0),
                     transferBytes:performance.getEntriesByType('resource').reduce((n,x)=>n+x.transferSize,0)+(performance.getEntriesByType('navigation')[0]?.transferSize||0),
@@ -82,10 +90,11 @@ jobs:
                 }
                 await ctx.close();
               }
+              console.log('CSP candidate enforced inside test browser only; public settings unchanged');
               console.log('LIVE BROWSER SAMPLE '+JSON.stringify(summary));
               fs.writeFileSync('live-browser-report.json',JSON.stringify(summary,null,2));
-              const broken=summary.filter(x=>x.scrollWidth>x.viewport+2||x.missingImages||x.pageErrors.length);
-              assert.deepEqual(broken,[],'Investigate overflow, failed images or runtime errors in the sampled pages');
+              const broken=summary.filter(x=>x.scrollWidth>x.viewport+2||x.missingImages||x.pageErrors.length||x.cspIssues.length);
+              assert.deepEqual(broken,[],'Investigate overflow, failed images, runtime errors or CSP violations in sampled pages');
             }finally{await b.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
