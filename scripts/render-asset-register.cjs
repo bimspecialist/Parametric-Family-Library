@@ -27,6 +27,19 @@ for(const d of designs){
  entries.push({id:d.id||d.parent,url:d.url,preview:d.preview,images:[...paths],geometry:{declaredLicense:declared,rightsStatus:'REVIEW'},note:'No ownership or commercial-use clearance inferred from geometry or generated previews.'});
 }
 for(const f of catalog){image(f.preview,'catalog card preview');for(const p of Object.values(f.artwork||{}))image(p,'concept artwork (catalog metadata)')}
+// Separate recorded provenance from legal clearance: catalog artwork paths
+// and generated cover/view conventions are evidence labels, not title deeds.
+const origins={conceptArtwork:0,generatedView:0,brand:0,other:0};
+for(const o of images.values()){
+ if(o.roles.includes('concept artwork (catalog metadata)')||o.path.startsWith('artwork/')){
+  o.provenanceClass='CONCEPT_ARTWORK';o.provenanceEvidence='Catalog artwork metadata or artwork path; the concept gallery labels such illustrations as AI-generated. Original generation records still require review.';origins.conceptArtwork++;
+ }else if(o.path.startsWith('covers/')||o.path.startsWith('previews/')){
+  o.provenanceClass='MODEL_VIEW_OR_BOARD';o.provenanceEvidence='Release preview/cover conventions and documented generator rendering workflow; source geometry rights still require review.';origins.generatedView++;
+ }else if(o.path==='assets/brand-logo.webp'){
+  o.provenanceClass='BRAND_ASSET';o.provenanceEvidence='Project brand asset; owner authorization still requires review.';origins.brand++;
+ }else{o.provenanceClass='OTHER_REVIEW';o.provenanceEvidence='No verified origin classification.';origins.other++}
+}
+assert.equal(Object.values(origins).reduce((a,b)=>a+b,0),images.size);
 const textures=JSON.parse(read('assets/material-bundled/provenance.json')),materialIds=new Set();
 let verifiedMaps=0;
 for(const t of textures){
@@ -41,6 +54,6 @@ for(const t of textures){
 }
 assert(textures.length>0);
 const notice=read('assets/three-LICENSE.txt');assert(/MIT License/i.test(notice)&&/Permission is hereby granted/i.test(notice),'Missing Three.js license notice');
-const info={schemaVersion:1,scope:'Catalog routes, referenced local images, bundled material packs and Three.js notice. Not a full legal or visual audit.',summary:{catalogCards:catalog.length,designs:entries.length,geometryRightsPending:entries.length,referencedImages:images.size,imageRightsPending:images.size,documentedCC0Packs:textures.length,verifiedMapDigests:verifiedMaps},materialSource:{provider:'ambientCG',license:'CC0-1.0',licenseTerms:'https://docs.ambientcg.com/license/',provenance:'assets/material-bundled/provenance.json',evidence:'Published source metadata and matching packaged map digests; not independent verification of every original archive.'},softwareNotices:[{name:'Three.js',notice:'assets/three-LICENSE.txt',sha256:sha(Buffer.from(notice))}],designs:entries,images:[...images.values()].sort((a,b)=>a.path.localeCompare(b.path))};
+const info={schemaVersion:1,scope:'Catalog routes, referenced local images, bundled material packs and Three.js notice. Not a full legal or visual audit.',summary:{catalogCards:catalog.length,designs:entries.length,geometryRightsPending:entries.length,referencedImages:images.size,imageRightsPending:images.size,imageProvenanceClasses:origins,documentedCC0Packs:textures.length,verifiedMapDigests:verifiedMaps},materialSource:{provider:'ambientCG',license:'CC0-1.0',licenseTerms:'https://docs.ambientcg.com/license/',provenance:'assets/material-bundled/provenance.json',evidence:'Published source metadata and matching packaged map digests; not independent verification of every original archive.'},softwareNotices:[{name:'Three.js',notice:'assets/three-LICENSE.txt',sha256:sha(Buffer.from(notice))}],designs:entries,images:[...images.values()].sort((a,b)=>a.path.localeCompare(b.path))};
 fs.writeFileSync(file('asset-register.json'),JSON.stringify(info,null,2)+'\n');
 console.log('PASS asset integrity register '+JSON.stringify(info.summary));
