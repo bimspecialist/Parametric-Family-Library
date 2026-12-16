@@ -1,0 +1,33 @@
+name: Verify deployed contact API
+on:
+  push:
+    branches: ['commercial/contact-native-v2']
+    paths: ['.github/workflows/native-contact-live.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const base='https://bim-specialist-contact-api.onrender.com',origin='https://bim-specialist-library.onrender.com';
+          (async()=>{
+            const post=(path,body,o=origin)=>fetch(base+path,{method:'POST',headers:{Origin:o,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(110000)});
+            const health=await fetch(base+'/healthz',{signal:AbortSignal.timeout(110000)});assert.equal(health.status,200);
+            const options=await fetch(base+'/api/contact',{method:'OPTIONS',headers:{Origin:origin,'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}});assert.equal(options.status,204);assert.equal(options.headers.get('access-control-allow-origin'),origin);
+            const denied=await post('/api/challenge',{},'https://example.org');assert.equal(denied.status,403);
+            const r=await post('/api/challenge',{});const q=await r.json();
+            console.log('Challenge response status:',r.status,'ok:',q.ok,'code:',q.code||'none','token present:',typeof q.token==='string','question:',q.question||'none');
+            assert.equal(r.status,200);assert.equal(q.ok,true);assert.match(q.token,/^[0-9a-f-]{36}$/i);
+            assert.match(q.question,/^\d{1,2} \+ \d{1,2} = \?$/);
+            const bad=await post('/api/contact',{});assert.equal(bad.status,400);
+            console.log('PASS actual Apps Script challenge through Render proxy, CORS and malformed-message rejection. No email submitted.');
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
