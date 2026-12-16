@@ -141,7 +141,7 @@ function familyList(){
  $('prev').disabled=!page;$('next').disabled=(page+1)*16>=matches.length
  for(const f of matches.slice(page*16,page*16+16)){
  const card=document.createElement('div'),btn=document.createElement('button'),img=new Image(),select=document.createElement('select')
- img.src=f.preview;img.loading='lazy';btn.append(img,document.createTextNode(f.ar||f.title));btn.title=f.title;card.append(btn)
+ img.loading='lazy';img.decoding='async';img.src=f.preview;btn.append(img,document.createTextNode(f.ar||f.title));btn.title=f.title;card.append(btn)
  const options=f.variants||[f]
  if(options.length>1){options.forEach((v,i)=>select.add(new Option(v.suiteName?.[1]||v.title,i)));select.onchange=()=>img.src=options[+select.value].preview;card.append(select)}
  btn.onclick=async()=>{
@@ -156,14 +156,26 @@ function familyList(){
  $('items').append(card)
  }
 }
+const finishesPageSize=16
+let finishesPage=0
 function finishesList(){
- const q=$('query').value.toLowerCase().trim()
+ const q=$('query').value.toLowerCase().trim(),results=[]
  $('libraryPaint').replaceChildren()
  for(const [id,p] of paints){
  if($('source').value&&$('source').value!==(p.pack?'PBR':'preset'))continue
  if(![id,p.name,p.category,aliases[p.category],p.name.includes('marble')?'رخام':'',id.startsWith('WoodFloor')?'باركيه':''].join(' ').toLowerCase().includes(q))continue
+ results.push([id,p])
+ }
+ const pages=Math.max(1,Math.ceil(results.length/finishesPageSize))
+ finishesPage=Math.max(0,Math.min(finishesPage,pages-1))
+ const paging=$('material-paging')
+ paging.hidden=results.length<=finishesPageSize
+ $('material-count').textContent=results.length+' · '+(finishesPage+1)+' / '+pages
+ $('material-prev').disabled=finishesPage===0
+ $('material-next').disabled=finishesPage+1>=pages
+ for(const [id,p] of results.slice(finishesPage*finishesPageSize,(finishesPage+1)*finishesPageSize)){
  const btn=document.createElement('button'),img=new Image()
- img.src='assets/material-bundled/'+id+'-sphere.webp';img.loading='lazy';btn.title=p.name;btn.dataset.id=id;btn.append(img,p.name)
+ img.loading='lazy';img.decoding='async';img.src='assets/material-bundled/'+id+'-sphere.webp';img.alt='';btn.title=p.name;btn.dataset.id=id;btn.append(img,p.name)
  btn.onclick=()=>{
  const o=list[selected],part=$('part').value
  if(!o)return
@@ -186,7 +198,12 @@ function setupLibraries(){
  for(const key of ['families','tools'])on(key,()=>{basic=key==='tools';page=0;$('search').value='';familyList()})
  on('next',()=>{page++;familyList()});on('prev',()=>{page--;familyList()})
  $('groups').onchange=$('search').oninput=()=>{page=0;familyList()}
- $('source').onchange=$('query').oninput=finishesList;$('part').onchange=markFinish
+ const paging=document.createElement('div');paging.id='material-paging';paging.className='row'
+ paging.innerHTML='<button id="material-prev" type="button" aria-label="Previous materials">‹</button><small id="material-count" aria-live="polite"></small><button id="material-next" type="button" aria-label="Next materials">›</button>'
+ $('libraryPaint').before(paging)
+ on('material-prev',()=>{finishesPage--;finishesList()})
+ on('material-next',()=>{finishesPage++;finishesList()})
+ $('source').onchange=$('query').oninput=()=>{finishesPage=0;finishesList()};$('part').onchange=markFinish
  on('original',()=>{record();const o=list[selected];delete o.finish;delete o.overrides;delete o.tint;build()})
  familyList();finishesList()
 }
