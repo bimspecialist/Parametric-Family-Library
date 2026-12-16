@@ -1,8 +1,8 @@
 name: Native contact form QA
 on:
   push:
-    branches: ['commercial/contact-native-v2']
-    paths: ['scripts/native-contact-form.cjs','scripts/render-public-pages.cjs','contact-api/**','.github/workflows/native-contact-qa.yml']
+    branches: ['commercial/contact-native-v2','commercial/rights-privacy-20261216','commercial/render-library']
+    paths: ['scripts/native-contact-form.cjs','scripts/render-public-pages.cjs','contact-api/**','scripts/render-asset-register.cjs','scripts/render-build.sh','.github/workflows/native-contact-qa.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,16 @@ jobs:
         env:
           CONTACT_API_URL: https://bim-specialist-contact-api.onrender.com
       - run: python3 scripts/render-static-acceptance.py _site
+      - name: Verify privacy and rights disclosure
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const p=fs.readFileSync('_site/privacy.html','utf8'),a=JSON.parse(fs.readFileSync('_site/asset-register.json','utf8'));
+          for(const s of ['separate Render contact API','No specific deletion deadline','16 December 2026','not consent to personalized advertising'])assert(p.includes(s),s);
+          assert.equal(a.designs.length,a.summary.designs);assert.equal(a.summary.geometryRightsPending,a.summary.designs);assert(a.summary.verifiedMapDigests>0);
+          assert(fs.readFileSync('_site/asset-rights.html','utf8').includes('href="asset-register.json"'));
+          console.log('PASS privacy updates and transparent rights register');
+          JS
       - run: npm install --no-save playwright
       - run: npx playwright install chromium
       - name: Exercise native form in browser (mock API, no email)
