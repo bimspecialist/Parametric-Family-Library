@@ -1,0 +1,113 @@
+name: Final public acceptance audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/final-public-acceptance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: final-public-acceptance
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check every sitemap route using HEAD and sampled HTML using GET
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures as cf, hashlib, json, re, time, urllib.request as u, urllib.error, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          base='https://bim-specialist-library.onrender.com/'
+          def request(url,method='GET',agent='BIM-Specialist-Acceptance/1.0'):
+              req=u.Request(url,method=method,headers={'User-Agent':agent,'Accept-Encoding':'identity'})
+              with u.urlopen(req,timeout=15) as r:
+                  assert r.status==200 and urlsplit(r.url).netloc==urlsplit(base).netloc,(r.status,r.url)
+                  data=r.read(8_000_001) if method=='GET' else b''
+                  assert len(data)<=8_000_000
+                  return {k.lower():v for k,v in r.headers.items()},data
+          def headers(h):
+              assert h.get('referrer-policy')=='strict-origin-when-cross-origin'
+              assert h.get('x-frame-options')=='SAMEORIGIN'
+              assert h.get('permissions-policy')=='camera=(), microphone=(), geolocation=()'
+              assert h.get('x-content-type-options')=='nosniff'
+              assert 'max-age=' in h.get('strict-transport-security','')
+              assert "object-src 'none'" in h.get('content-security-policy-report-only','')
+              assert 'content-security-policy' not in h, 'Unexpected enforcing policy'
+          sitemap=ET.fromstring(request(base+'sitemap.xml')[1])
+          urls=[x.text for x in sitemap.findall('{*}url/{*}loc')]
+          assert len(urls)==715==len(set(urls)) and all(x.startswith(base) for x in urls)
+          reg=json.loads(request(base+'asset-register.json')[1]);s=reg['summary']
+          print('LIVE ASSET REGISTER',json.dumps(s),flush=True)
+          assert s['designs']==704 and len(reg['designs'])==704 and s['documentedCC0Packs']==60 and s['verifiedMapDigests']==271
+          assert all(x['geometry']['rightsStatus']=='REVIEW' for x in reg['designs'])
+          assert all(x['rightsStatus']=='REVIEW' for x in reg['images'])
+          assert request(base+'ads.txt')[1].decode().strip()=='google.com, pub-5386218928692257, DIRECT, f08c47fec0942fa0'
+          assert 'Sitemap: '+base+'sitemap.xml' in request(base+'robots.txt')[1].decode()
+          class P(HTMLParser):
+              def __init__(self):
+                  super().__init__();self.canon=[];self.desc=[];self.meta=[];self.scripts=[];self.imgs=[];self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag=='link' and a.get('rel')=='canonical':self.canon.append(a.get('href'))
+                  if tag=='meta':
+                      self.meta.append(a)
+                      if a.get('name')=='description':self.desc.append(a.get('content'))
+                  if tag=='script':self.scripts.append(a.get('src',''))
+                  if tag=='img':self.imgs.append(a)
+                  if tag=='a':self.links.append(a.get('href',''))
+          failures=[];total=0
+          def head(url):
+              try:
+                  h,_=request(url,'HEAD');headers(h)
+                  assert 'text/html' in h.get('content-type','')
+                  assert 'noindex' not in h.get('x-robots-tag','').lower()
+                  return None
+              except Exception as e:return [url,str(e)[:200]]
+          with cf.ThreadPoolExecutor(max_workers=5) as pool:
+              for result in pool.map(head,urls):
+                  total+=1
+                  if result:failures.append(result)
+                  if total%100==0: print('HEAD progress',total,'failures',len(failures),flush=True)
+          print('HEAD RESULT',total,'failed',len(failures),json.dumps(failures[:20]),flush=True)
+          # Small deterministic GET sample covers each main section and spaced catalog routes.
+          model_urls=[base+x['url'] for x in reg['designs']]
+          sample=list(dict.fromkeys([base,*(base+p for p in ['about.html','privacy.html','terms.html','contact.html','knowledge.html','asset-rights.html','catalog-index.html','custom-family.html','material-studio.html','space-studio.html']),*model_urls[::47],model_urls[-1]]))
+          body_bytes=0
+          for url in sample:
+              h,raw=request(url);headers(h);body_bytes+=len(raw)
+              html=raw.decode('utf-8');p=P();p.feed(html)
+              assert p.canon==[url],(url,p.canon)
+              assert len(p.desc)==1 and p.desc[0],url
+              assert not any('noindex' in m.get('content','').lower() for m in p.meta if m.get('name','').lower() in ('robots','googlebot')),url
+              assert not re.search(r'github\.com/bimspecialist|bimspecialist\.github\.io|bimspecialist\.support@gmail\.com',html,re.I),url
+              assert not any('adsbygoogle.js' in x for x in p.scripts),url
+              if url==base:
+                  assert any(m.get('name')=='google-site-verification' for m in p.meta)
+                  assert any(m.get('name')=='google-adsense-account' and m.get('content')=='ca-pub-5386218928692257' for m in p.meta)
+              if url.endswith('/privacy.html'):
+                  assert 'separate Render contact API' in html and '16 December 2026' in html
+              if url.endswith('/contact.html'):
+                  assert 'id="native-contact"' in html and 'id="contact-frame"' not in html
+          print('GET SAMPLE',len(sample),'pages',body_bytes,'bytes; canonical, privacy, no project links and no ads passed',flush=True)
+          for agent in ['Googlebot','Mediapartners-Google','Google-Display-Ads-Bot']:
+              for suffix in ['', 'ads.txt','privacy.html']:
+                  h,body=request(base+suffix,agent=agent)
+                  assert len(body)>0
+              print('Simulated user-agent HTTP access PASS',agent,flush=True)
+          try:request(base+'missing-final-audit-route-20261216')
+          except urllib.error.HTTPError as e:assert e.code==404
+          else:raise AssertionError('Expected HTTP 404')
+          Path('final-public-report.json').write_text(json.dumps({'headRoutes':total,'headFailures':failures,'getSample':sample,'assetSummary':s,'sampleBytes':body_bytes},indent=2))
+          assert not failures,'Some public routes failed HEAD checks'
+          print('PASS final live HTTP audit; HEAD is not content or visual certification',flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-public-report
+          path: final-public-report.json
+          if-no-files-found: ignore
