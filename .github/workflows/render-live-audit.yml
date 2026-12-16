@@ -67,12 +67,24 @@ jobs:
           print("PASS public Search Console verification tag in homepage head")
           assert 'ca-pub-5386218928692257' in home and 'rel="canonical"' in home
           print("Observed home security headers:",json.dumps({k:v for k,v in headers.items() if k.lower() in ["x-content-type-options","x-frame-options","referrer-policy","content-security-policy","strict-transport-security","permissions-policy"]}))
+          expected_csp="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://bim-specialist-contact-api.onrender.com data: blob:; worker-src 'self' blob:; media-src 'self' data: blob:; frame-src 'self' blob:; upgrade-insecure-requests"
+          def verify_security(h):
+              h={k.lower():v for k,v in h.items()}
+              assert h.get("content-security-policy-report-only")==expected_csp,"CSP report-only missing or different"
+              assert h.get("referrer-policy")=="strict-origin-when-cross-origin"
+              assert h.get("x-frame-options")=="SAMEORIGIN"
+              assert h.get("permissions-policy")=="camera=(), microphone=(), geolocation=()"
+              assert h.get("x-content-type-options")=="nosniff"
+              assert "max-age=" in h.get("strict-transport-security","")
+          verify_security(headers)
+          print("PASS exact CSP report-only and five security headers on live homepage")
           catalog,_=get("families.json")
           c=json.loads(catalog)
           designs=[v for f in c for v in f.get("variants",[f])]
           pages=["about.html","privacy.html","terms.html","contact.html","knowledge.html","asset-rights.html","catalog-index.html","material-studio.html","space-studio.html",designs[0]["url"],designs[-1]["url"]]
           for p in pages:
-              html,_=get(p)
+              html,page_headers=get(p)
+              verify_security(page_headers)
               assert 'rel="canonical"' in html,p
               assert not re.search(r"bimspecialist\.support@gmail\.com|github\.com/bimspecialist|bimspecialist\.github\.io",html,re.I),p
               assert "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" not in html,p
