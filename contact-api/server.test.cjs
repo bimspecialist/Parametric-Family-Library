@@ -13,7 +13,10 @@ test('native contact proxy: CORS, validation, challenge, successful and ambiguou
   assert.equal((await post('/api/contact',{})).status,400);assert.equal(count,1);
   const valid={name:'Test',email:'test@example.com',subject:'test',message:'test',privacy:true,website:'',token,answer:'6',to:'other@example.com'};
   r=await post('/api/contact',valid);assert.deepEqual(await r.json(),{ok:true,id:'BIM-ABC12345'});
-  broken=true;r=await post('/api/contact',valid);assert.deepEqual(await r.json(),{ok:false,code:'unknown'});
+  r=await post('/api/contact',valid);assert.equal(r.status,409);assert.equal(count,2,'Replay rejected before upstream');
+  broken=true;r=await post('/api/contact',{...valid,token:'12345678-1234-1234-1234-123456789abd'});assert.deepEqual(await r.json(),{ok:false,code:'unknown'});
   assert.equal(count,3,'No automatic submission retry');
+  broken=false;for(let i=0;i<2;i++){const token='12345678-1234-1234-1234-123456789ab'+i;assert.equal((await post('/api/contact',{...valid,token})).status,200)}
+  assert.equal((await post('/api/contact',{...valid,token:'12345678-1234-1234-1234-123456789ab9'})).status,429,'Per-address limit');
  }finally{await new Promise(r=>server.close(r))}
 });
