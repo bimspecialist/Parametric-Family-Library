@@ -76,6 +76,8 @@ console.log('PASS removed design sources from '+changed+' pages; verified '+veri
 JS
 
 # Metadata, navigation, original guidance, and catalog completeness.
+npm install --no-save --no-package-lock --no-audit --no-fund esbuild@0.25.10 three@0.180.0
+node scripts/render-space-optimized.cjs _site
 node scripts/render-release-quality.cjs _site
 
 # Track rights separately from geometry and verify bundled texture integrity.
