@@ -78,6 +78,9 @@ JS
 # Metadata, navigation, original guidance, and catalog completeness.
 node scripts/render-release-quality.cjs _site
 
+# Track rights separately from geometry and verify bundled texture integrity.
+node scripts/render-asset-register.cjs _site
+
 # Search Console verification is public metadata, not a credential.
 # Keep it in every promoted release; preserve existing AdSense verification.
 node - <<'JS'
